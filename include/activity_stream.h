@@ -179,18 +179,25 @@ private:
 				rapidxml::xml_node<>* ele_node = trkpt_node->first_node("ele");
 				rapidxml::xml_node<>* time_node = trkpt_node->first_node("time");
 
-				std::istringstream time_stream(time_node->value());
-				std::chrono::sys_seconds parsed_seconds;
-
 				trackpoint t;
 
 				t.lat = lat_attribute ? std::stof(lat_attribute->value()) : invalid_float_value;
 				t.lon = lon_attribute ? std::stof(lon_attribute->value()) : invalid_float_value;;
 				t.elevation = ele_node ? std::stof(ele_node->value()) : invalid_float_value;
 				
-				if ((time_stream >> std::chrono::parse("%FT%T%z", parsed_seconds))) 
+				if (time_node)
 				{
-					t.time = parsed_seconds;
+					std::istringstream time_stream(time_node->value());
+					std::chrono::sys_seconds parsed_seconds;
+
+					if ((time_stream >> std::chrono::parse("%FT%T%z", parsed_seconds)))
+					{
+						t.time = parsed_seconds;
+					}
+					else
+					{
+						t.time = std::chrono::system_clock::now();
+					}
 				}
 				else
 				{
