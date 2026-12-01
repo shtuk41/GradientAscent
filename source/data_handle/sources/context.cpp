@@ -27,6 +27,7 @@ Context::Context(GLFWwindow* window) : startSavingAll(false)
 	orthoTop = 10000;
 	orthoNear = -10000;
 	orthoFar = 30000;
+	camType = CameraTypes::GLOBAL;
 }
 
 float Context::GetScreenshotScalePercent()

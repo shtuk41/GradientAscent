@@ -33,13 +33,16 @@ struct Context
 	char outputDirectoryPath[256];
 	char overlayViewPercent[4];
 
-	//projection settings
+	//orthographic projection settings
 	float orthoLeft;
 	float orthoRight;
 	float orthoBottom;
 	float orthoTop;
 	float orthoNear;
 	float orthoFar;
+
+	//camera types
+	CameraTypes camType;
 
 	Context(GLFWwindow* window);
 	void SaveImage();

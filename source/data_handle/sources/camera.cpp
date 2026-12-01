@@ -39,3 +39,26 @@ void Camera::computeViewProjectionMatrices(float orthoLeft, float orthoRight, fl
 	g_view_matrix = glm::lookAt(g_position, target, up);
 }
 
+void Camera::computeViewProjectionMatrices(float fovDegrees, float aspectRatio, float nearPlane, float farPlane, glm::quat& orientation)
+{
+	float radius = 5.0f;
+	glm::vec3 target = glm::vec3(0.0f, 0.0f, 0.0f);
+
+	// 1. Calculate camera position by rotating a default offset vector using the quaternion
+	g_position = orientation * glm::vec3(0.0f, 0.0f, radius);
+
+	g_position = glm::vec3(11229.0f, 3070.0f, -5805.0f);
+	target = glm::vec3(11229.0f, 3070.0f, -5810.0f);
+
+	// 2. Extract direction and up vectors from the orientation rotation matrix
+	glm::mat4 rotMat = glm::mat4_cast(orientation);
+	g_direction = glm::vec3(rotMat * glm::vec4(0.0f, 0.0f, -1.0f, 0.0f));
+	glm::vec3 up = glm::vec3(rotMat * glm::vec4(0.0f, 1.0f, 0.0f, 0.0f));
+
+	// 3. Build perspective projection and view matrices looking at (0,0,0)
+	g_projection_matrix = glm::perspective(glm::radians(fovDegrees), aspectRatio, nearPlane, farPlane);
+	g_view_matrix = glm::lookAt(g_position, target, up);
+}
+
+
+

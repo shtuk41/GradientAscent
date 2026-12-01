@@ -9,6 +9,12 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 
+enum class CameraTypes
+{
+    GLOBAL = 0,
+    ROUTE = 1
+};
+
 class Camera
 {
 private:
@@ -50,6 +56,7 @@ public:
     void setOffsetY(const float& offset);
 
     void computeViewProjectionMatrices(float orthoLeft, float orthoRight, float orthoBottom, float orthoTop, float orthoNear, float orthoFar, glm::quat &orientation);
+    void computeViewProjectionMatrices(float fovDegrees, float aspectRatio, float nearPlane, float farPlane, glm::quat& orientation);
 };
 
 #endif /* CAMERA_H */

@@ -25,61 +25,70 @@ public:
 
 	static void mouse_callback(GLFWwindow* window, double xpos, double ypos)
 	{
-		if (rotateEnable)
+		if (context->camType == CameraTypes::GLOBAL)
 		{
-			double delta_x = xpos - previous_xpos;
-			double delta_y = ypos - previous_ypos;
+			if (rotateEnable)
+			{
+				double delta_x = xpos - previous_xpos;
+				double delta_y = ypos - previous_ypos;
 
-			float sensitivity = 0.005f;
+				float sensitivity = 0.005f;
 
-			float angleX = (float)(delta_y * sensitivity); // Pitch
-			float angleY = (float)(delta_x * sensitivity); // Yaw
+				float angleX = (float)(delta_y * sensitivity); // Pitch
+				float angleY = (float)(delta_x * sensitivity); // Yaw
 
-			// 1. Extract BOTH local axes from the current orientation matrix
-			glm::mat4 rotMat = glm::mat4_cast(context->orientation);
-			glm::vec3 localRight = glm::vec3(rotMat[0]); // Local X axis
-			glm::vec3 localUp = glm::vec3(rotMat[1]); // Local Y axis (the "new Y")
+				// 1. Extract BOTH local axes from the current orientation matrix
+				glm::mat4 rotMat = glm::mat4_cast(context->orientation);
+				glm::vec3 localRight = glm::vec3(rotMat[0]); // Local X axis
+				glm::vec3 localUp = glm::vec3(rotMat[1]); // Local Y axis (the "new Y")
 
-			// 2. Create incremental rotations around the camera's actual local axes
-			glm::quat pitchRot = glm::angleAxis(angleX, localRight);
-			glm::quat yawRot = glm::angleAxis(angleY, localUp);
+				// 2. Create incremental rotations around the camera's actual local axes
+				glm::quat pitchRot = glm::angleAxis(angleX, localRight);
+				glm::quat yawRot = glm::angleAxis(angleY, localUp);
 
-			// 3. Apply local rotations 
-			context->orientation = yawRot * pitchRot * context->orientation;
-			context->orientation = glm::normalize(context->orientation);
+				// 3. Apply local rotations 
+				context->orientation = yawRot * pitchRot * context->orientation;
+				context->orientation = glm::normalize(context->orientation);
 
-			previous_xpos = xpos;
-			previous_ypos = ypos;
+				previous_xpos = xpos;
+				previous_ypos = ypos;
+			}
 		}
 	}
 
 	static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
 	{
-		if (button == GLFW_MOUSE_BUTTON_LEFT)
+		if (context->camType == CameraTypes::GLOBAL)
 		{
-			if (action == GLFW_PRESS)
+			if (button == GLFW_MOUSE_BUTTON_LEFT)
 			{
-				glfwGetCursorPos(window, &previous_xpos, &previous_ypos);
-				rotateEnable = true;
-			}
-			else if (action == GLFW_RELEASE)
-			{
-				rotateEnable = false;
+				if (action == GLFW_PRESS)
+				{
+					glfwGetCursorPos(window, &previous_xpos, &previous_ypos);
+					rotateEnable = true;
+				}
+				else if (action == GLFW_RELEASE)
+				{
+					rotateEnable = false;
+				}
 			}
 		}
 	}
 
 	static void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 	{
-		if (yoffset >= 1.0)
+		if (context->camType == CameraTypes::GLOBAL)
 		{
-			moveback = true;
-			moveforward = false;
-		}
-		else if (yoffset <= 1.0)
-		{
-			moveback = false;
-			moveforward = true;
+			if (yoffset >= 1.0)
+			{
+				moveback = true;
+				moveforward = false;
+			}
+			else if (yoffset <= 1.0)
+			{
+				moveback = false;
+				moveforward = true;
+			}
 		}
 	}
 

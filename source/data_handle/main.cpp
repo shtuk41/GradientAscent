@@ -45,7 +45,9 @@ int main()
 	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Lunch_Ride.gpx)");
 	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Afternoon_Ride_09272026.gpx)");
 	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Victoria.gpx)");
-	fs::path testgpxpath(R"(D:\Files\GradientAscent\data\SaturdayRide.gpx)");
+	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\SaturdayRide.gpx)");
+	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Afternoon_Ride_Jordan.gpx)");
+	fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Lunch_Ride_Alex.gpx)");
 	//fs::path testosmpdfpath(R"(D:\Files\GradientAscent\data\north-america-latest.osm.pbf)");
 	fs::path testosmpdfpath(R"(D:\Files\GradientAscent\data\minnesota-261022.osm.pbf)");
 
@@ -192,9 +194,17 @@ int main()
 	}
 
 	Camera cameraGlobal(window.GetHandler(), 3.0);
+	Camera routeCamera(window.GetHandler(), 3.0);
 
 	glm::vec3 current_pos = glm::vec3(0.0f, 0.0f, 1000.0f );
 	cameraGlobal.setPosition(current_pos);
+
+	glm::vec3 current_route_pos = glm::vec3(11229.0f, -5805.0f, 3100.0f);
+	routeCamera.setPosition(current_route_pos);
+
+	glm::vec3 current_route_direction = glm::vec3(0.0f, 0.0f, 1.0f);
+	routeCamera.setDirection(current_route_direction);
+
 
 	Axes3d axes3d(1.2, 1.2, -1.2);
 	axes3d.Setup();
@@ -220,6 +230,8 @@ int main()
 
 	float gradientScaleMax = maximumGradient;
 
+	
+
 	while (!glfwWindowShouldClose(window.GetHandler()))
 	{
 		glFrontFace(GL_CW);
@@ -230,6 +242,7 @@ int main()
 		ImGui::NewFrame();
 
 		{
+			static bool useGlobalCamera = true;
 			ImGui::Begin("ControlWindow");
 			ImGui::ColorEdit3("clear color", (float*)&backgroundColor);
 			ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
@@ -252,6 +265,11 @@ int main()
 				routePreview->Setup();
 			}
 			ImGui::Separator();
+			if (ImGui::Checkbox("Use global camera", &useGlobalCamera))
+			{
+				context->camType = useGlobalCamera ? CameraTypes::GLOBAL : CameraTypes::ROUTE;
+			}
+			ImGui::Separator();
 			ImGui::End();
 		}
 
@@ -265,40 +283,62 @@ int main()
 
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
-		if (!ImGui::GetIO().WantCaptureMouse)
+		if (context->camType == CameraTypes::GLOBAL)
 		{
-			cameraGlobal.setOffsetX(context->latShift);
-			cameraGlobal.setOffsetY(context->vertShift);
-
-			if (Controls::moveback || Controls::key_w)
+			if (!ImGui::GetIO().WantCaptureMouse)
 			{
-				context->orthoLeft += 50;
-				context->orthoRight -= 50;
-				context->orthoBottom += 50;
-				context->orthoTop -= 50;
-			}
-			else if (Controls::moveforward || Controls::key_s)
-			{
-				context->orthoLeft -= 50;
-				context->orthoRight += 50;
-				context->orthoBottom -= 50;
-				context->orthoTop += 50;
-			}
+				cameraGlobal.setOffsetX(context->latShift);
+				cameraGlobal.setOffsetY(context->vertShift);
 
-			cameraGlobal.computeViewProjectionMatrices(context->GetOrthoLeft(),
-				context->GetOrthoRight(),
-				context->GetOrthoBottom(),
-				context->GetOrthoTop(),
-				context->GetOrthoNear(),
-				context->GetOrthoFar(),
-				context->orientation);
+				if (Controls::moveback || Controls::key_w)
+				{
+					context->orthoLeft += 50;
+					context->orthoRight -= 50;
+					context->orthoBottom += 50;
+					context->orthoTop -= 50;
+				}
+				else if (Controls::moveforward || Controls::key_s)
+				{
+					context->orthoLeft -= 50;
+					context->orthoRight += 50;
+					context->orthoBottom -= 50;
+					context->orthoTop += 50;
+				}
+
+				cameraGlobal.computeViewProjectionMatrices(context->GetOrthoLeft(),
+					context->GetOrthoRight(),
+					context->GetOrthoBottom(),
+					context->GetOrthoTop(),
+					context->GetOrthoNear(),
+					context->GetOrthoFar(),
+					context->orientation);
+			}
+		}
+		else
+		{
+			auto orient = glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+
+			routeCamera.computeViewProjectionMatrices(45.0f,
+														4.0f/3.0f,
+														-10000.0f, 
+														10000.0f,
+														//context->orientation
+														orient);
 		}
 
 		glm::mat4 projection_matrix;
 		glm::mat4 view_matrix;
 
-		projection_matrix = cameraGlobal.getProjectionMatrix();
-		view_matrix = cameraGlobal.getViewMatrix();
+		if (context->camType == CameraTypes::GLOBAL)
+		{
+			projection_matrix = cameraGlobal.getProjectionMatrix();
+			view_matrix = cameraGlobal.getViewMatrix();
+		}
+		else
+		{
+			projection_matrix = routeCamera.getProjectionMatrix();
+			view_matrix = routeCamera.getViewMatrix();
+		}
 
 		Controls::moveback = false;
 		Controls::moveforward = false;
