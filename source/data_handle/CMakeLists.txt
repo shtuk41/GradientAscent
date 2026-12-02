@@ -4,6 +4,18 @@ file(GLOB_RECURSE MY_SHADERS "${CMAKE_SOURCE_DIR}/source/data_handle/shaders/*.v
 #message(STATUS "The value of MY_VARIABLE is: ${CMAKE_SOURCE_DIR}")
 #message(STATUS "The value of MY_SHADERS is: ${MY_SHADERS}")
 
+set (CADRW_SOURCES
+	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/stl_parser.cpp"
+	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/cad_common.cpp"
+	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/cad_parser.cpp"
+)
+
+set (CADRW_HEADERS
+	"${CMAKE_SOURCE_DIR}/source/data_handle/include/stl_parser.h"
+	"${CMAKE_SOURCE_DIR}/source/data_handle/include/cad_parser.h"
+	"${CMAKE_SOURCE_DIR}/source/data_handle/include/cad_common.h"
+)
+
 
 set(IMGUI_SOURCES 
 	"${CMAKE_SOURCE_DIR}/ThirdParty/imgui/imgui.cpp"
@@ -35,6 +47,7 @@ set (MY_SOURCES
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/tiff_data_handler.cpp"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/os_data_handler.cpp"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/geo_data_utility.cpp"
+	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/bicycle.cpp"
 	
 )
 
@@ -53,6 +66,7 @@ set(MY_HEADERS
 	"${CMAKE_SOURCE_DIR}/source/data_handle/include/shaders.h"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/include/volume.h"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/include/window.h"
+	"${CMAKE_SOURCE_DIR}/source/data_handle/include/bicycle.h"
 	"${CMAKE_SOURCE_DIR}/include/common_defs.h" 
 	"${CMAKE_SOURCE_DIR}/include/activity_stream.h" 
     "${CMAKE_SOURCE_DIR}/include/geo_data_handler.h"
@@ -61,6 +75,8 @@ set(MY_HEADERS
 
 source_group("Source Files\\imgui" FILES ${IMGUI_SOURCES})
 source_group("Header Files\\imgui" FILES ${IMGUI_HEADERS})
+source_group("Source Files\\cadrw" FILES ${CADRW_SOURCES})
+source_group("Header Files\\cadrw" FILES ${CADRW_HEADERS})
 source_group("Header Files" FILES ${MY_HEADERS})
 source_group("Shaders" FILES ${MY_SHADERS})
 
@@ -68,11 +84,15 @@ add_executable(GradientAscent
 	main.cpp
 	${MY_SOURCES} 
 	${MY_SHADERS}
+	${CADRW_SOURCES}
+	${CADRW_HEADERS}
 )
 
 target_sources(GradientAscent PRIVATE 
     ${IMGUI_SOURCES} 
     ${IMGUI_HEADERS}
+	${CADRW_SOURCES}
+	${CADRW_HEADERS}
 	${MY_SOURCES} 
     ${MY_HEADERS}
 	${RAPIDXML_INCLUDE_DIRS}
