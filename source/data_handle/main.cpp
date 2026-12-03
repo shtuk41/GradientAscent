@@ -376,12 +376,7 @@ int main()
 
 		glUseProgram(bicycle.GetProgramId());
 		glm::vec3 bicyclePos(11229.0f, 5805.0f, -3065.0f);
-		glm::mat4 translateMatrix = glm::translate(glm::mat4(1.0f), bicyclePos);
-		glm::mat4 rotateYMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-		glm::mat4 modelMatrix = translateMatrix * rotateYMatrix;
-
-		glm::mat4 model_view_matrix = view_matrix * modelMatrix;
-		bicycle.UpdateModel(model_view_matrix);
+		bicycle.UpdateModel(view_matrix, bicyclePos);
 		bicycle.SetProjection(projection_matrix);
 		bicycle.Draw();
 

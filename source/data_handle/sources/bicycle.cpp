@@ -83,6 +83,15 @@ void Bicycle::SetProjection(glm::mat4 p)
 	projection_matrix = p;
 }
 
+void Bicycle::UpdateModel(const glm::mat4& cam_view, glm::vec3& position)
+{
+	glm::mat4 translateMatrix = glm::translate(glm::mat4(1.0f), position);
+	glm::mat4 rotateYMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+	glm::mat4 modelMatrix = translateMatrix * rotateYMatrix;
+	glm::mat4 model_view_matrix = cam_view * modelMatrix;
+	UpdateModel(model_view_matrix);
+}
+
 void Bicycle::UpdateModel(const glm::mat4& cam_view)
 {
 	//model_view_matrix = cam_view * model_matrix;
