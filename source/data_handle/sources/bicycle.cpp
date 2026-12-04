@@ -83,11 +83,20 @@ void Bicycle::SetProjection(glm::mat4 p)
 	projection_matrix = p;
 }
 
-void Bicycle::UpdateModel(const glm::mat4& cam_view, glm::vec3& position)
+void Bicycle::UpdateModel(const glm::mat4& cam_view, glm::vec3& position, glm::vec3& position_next)
 {
+	glm::vec3 direction = position_next - position;
+	direction.z = 0.0f;
+
+	float angle_rad = 0.0f;
+	if (glm::length(direction) > 1e-6f)
+	{
+		angle_rad = std::atan2(direction.y, direction.x);
+	}
+
 	glm::mat4 translateMatrix = glm::translate(glm::mat4(1.0f), position);
-	glm::mat4 rotateYMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-	glm::mat4 modelMatrix = translateMatrix * rotateYMatrix;
+	glm::mat4 rotateMatrix = glm::rotate(glm::mat4(1.0f), angle_rad, glm::vec3(0.0f, 0.0f, 1.0f));
+	glm::mat4 modelMatrix = translateMatrix * rotateMatrix;
 	glm::mat4 model_view_matrix = cam_view * modelMatrix;
 	UpdateModel(model_view_matrix);
 }

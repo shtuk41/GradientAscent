@@ -14,9 +14,11 @@ struct RoadVertex
     RGBA color;
 };
 
-RoutePreview::RoutePreview(std::vector<std::tuple<int, int, float, float, float>>& rt, float useGradientScaler) : 
+RoutePreview::RoutePreview(std::vector<std::tuple<int, int, float, float, float, std::int64_t>>& rt, float useGradientScaler) : 
                         routeData(rt),
-                        gradientScaler(useGradientScaler)
+                        gradientScaler(useGradientScaler),
+                        offsetX(0.0f), 
+                        offsetY(0.0f)
 {
 }
 
@@ -37,8 +39,8 @@ void RoutePreview::Setup()
      program_id = LoadShaders("./shaders/axisPlane.vert", "./shaders/axisPlane.frag"); 
 #endif
 
-    float offsetX = 0.0f;
-    float offsetY = 0.0f;
+    offsetX = 0.0f;
+    offsetY = 0.0f;
     float trackWidth = 100.0f;
 
     if (!routeData.empty())

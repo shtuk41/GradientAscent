@@ -29,7 +29,7 @@ public:
 	unsigned int GetNumberOfTriangles();
 	void SetModelView(glm::mat4 mv);
 	void SetProjection(glm::mat4 p);
-	void UpdateModel(const glm::mat4& cam_view, glm::vec3& position);
+	void UpdateModel(const glm::mat4& cam_view, glm::vec3& position, glm::vec3& position_next);
 	virtual void UpdateModel(const glm::mat4& cam_view);
 	virtual void Setup();
 	virtual void Draw();

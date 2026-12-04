@@ -17,7 +17,7 @@
 
 const float defined_height = 50.0f;
 
-MapPreview::MapPreview(map_container* container, std::vector<std::tuple<int, int, float, float, float>>* rt) 
+MapPreview::MapPreview(map_container* container, std::vector<std::tuple<int, int, float, float, float, std::int64_t>>* rt) 
                     : mapContainer(container), routeData(rt)
 {
 

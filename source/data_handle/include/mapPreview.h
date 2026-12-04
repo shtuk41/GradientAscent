@@ -20,12 +20,11 @@ private:
     std::vector<glm::vec3> location;
     std::vector<glm::vec4> color;
     map_container* mapContainer;
-    std::vector<std::tuple<int, int, float, float, float>>* routeData;
-
+    std::vector<std::tuple<int, int, float, float, float, std::int64_t>>* routeData;
 
 public:
 
-    MapPreview(map_container*  container, std::vector<std::tuple<int, int, float, float, float>>* rt);
+    MapPreview(map_container*  container, std::vector<std::tuple<int, int, float, float, float, std::int64_t>>* rt);
     ~MapPreview();
 
     void SetProjection(glm::mat4 p);

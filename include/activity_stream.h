@@ -190,7 +190,9 @@ private:
 					std::istringstream time_stream(time_node->value());
 					std::chrono::sys_seconds parsed_seconds;
 
-					if ((time_stream >> std::chrono::parse("%FT%T%z", parsed_seconds)))
+					if ((time_stream >> std::chrono::parse("%FT%TZ", parsed_seconds))) 
+					//	(time_stream >> std::chrono::parse("%FT%T%Ez", parsed_seconds) ||
+					//	(time_stream >> std::chrono::parse("%FT%T%z", parsed_seconds)))))
 					{
 						t.time = parsed_seconds;
 					}

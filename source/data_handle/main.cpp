@@ -52,7 +52,7 @@ int main()
 	//fs::path testosmpdfpath(R"(D:\Files\GradientAscent\data\north-america-latest.osm.pbf)");
 	fs::path testosmpdfpath(R"(D:\Files\GradientAscent\data\minnesota-261022.osm.pbf)");
 
-	std::vector<std::tuple<int, int, float, float, float>> routeData;
+	std::vector<std::tuple<int, int, float, float, float, std::int64_t>> routeData;
 
 	map_container mapContainer;
 
@@ -144,7 +144,12 @@ int main()
 				if (error != GEO_DATA_ERROR::GEO_DATA_NO_ERROR)
 					throw std::runtime_error(std::format("error while caclulating metric coordinates for {} {}", t.lat, t.lon));
 
-				routeData.push_back({ int(x), -int(y), elevation * 10, gradient, distance });
+				std::chrono::seconds sec_duration =
+					std::chrono::duration_cast<std::chrono::seconds>(t.time.time_since_epoch());
+				
+				std::int64_t total_seconds = sec_duration.count();
+
+				routeData.push_back({ int(x), -int(y), elevation * 10, gradient, distance, total_seconds});
 			}
 
 			tp = t;
@@ -163,7 +168,7 @@ int main()
 
 	smoothGradient(routeData, 21);
 
-	float minimumGraident = getMinRouteGradient(routeData);
+	float minimumGradient = getMinRouteGradient(routeData);
 	float maximumGradient = getMaxRouteGradient(routeData);
 
 	glfwSetErrorCallback(glfw_error_callback);
@@ -234,7 +239,9 @@ int main()
 
 	float gradientScaleMax = maximumGradient;
 
-	
+	int animationSpeed = 1;
+	int animationStart = false;
+	int animationIndex = 0;
 
 	while (!glfwWindowShouldClose(window.GetHandler()))
 	{
@@ -248,32 +255,52 @@ int main()
 		{
 			static bool useGlobalCamera = true;
 			ImGui::Begin("ControlWindow");
+
 			ImGui::ColorEdit3("clear color", (float*)&backgroundColor);
 			ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
 			ImGui::Separator();
+
+			ImGui::Text("Minimum and maximum gradients %0.3f / %0.3f", minimumGradient, maximumGradient);
 			ImGui::Separator();
-			ImGui::PushItemWidth(ImGui::GetWindowWidth());
-			ImGui::PushItemWidth(40);
-			ImGui::PushItemWidth(ImGui::GetWindowWidth());
-			ImGui::Separator();
-			ImGui::Separator();
-			ImGui::Text("Minimum and maximum gradients %0.3f / %0.3f", minimumGraident, maximumGradient);
-			ImGui::Separator();
+
 			ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x * 0.85f);
 			ImGui::SliderFloat("##Gradient Scale Max", &gradientScaleMax, 1.0f, 20.0f);
 			ImGui::PopItemWidth();
+
 			ImGui::SameLine();
-			if (ImGui::Button("recalc")) 
+			if (ImGui::Button("recalc"))
 			{
 				routePreview = std::make_unique<RoutePreview>(routeData, gradientScaleMax);
 				routePreview->Setup();
 			}
 			ImGui::Separator();
+
 			if (ImGui::Checkbox("Use global camera", &useGlobalCamera))
 			{
 				context->camType = useGlobalCamera ? CameraTypes::GLOBAL : CameraTypes::ROUTE;
 			}
 			ImGui::Separator();
+			ImGui::TextUnformatted("Animation");
+			ImGui::SameLine();
+
+			const char* button_label = "Start";
+			const ImGuiStyle& style = ImGui::GetStyle();
+			const float button_width = ImGui::CalcTextSize(button_label).x + style.FramePadding.x * 2.0f + style.ItemSpacing.x;
+			const float slider_width = (ImGui::GetContentRegionAvail().x - button_width) > 40.0f
+				? (ImGui::GetContentRegionAvail().x - button_width)
+				: 40.0f;
+
+			ImGui::PushItemWidth(slider_width);
+			ImGui::SliderInt("##Animation", &animationSpeed, 1, 100);
+			ImGui::PopItemWidth();
+
+			ImGui::SameLine();
+			if (ImGui::Button(button_label))
+			{
+				animationStart = true;
+			}
+			ImGui::Separator();
+
 			ImGui::End();
 		}
 
@@ -375,8 +402,36 @@ int main()
 		mapPreview->Draw();
 
 		glUseProgram(bicycle.GetProgramId());
-		glm::vec3 bicyclePos(11229.0f, 5805.0f, -3065.0f);
-		bicycle.UpdateModel(view_matrix, bicyclePos);
+
+		auto point = routeData[0];
+		auto nextPoint = routeData[10];
+		float x, y, z, x1, y1, z1;
+
+		if (animationStart)
+		{
+			animationIndex += animationSpeed;
+						
+			if (animationIndex >= routeData.size() - 11)
+			{
+				animationStart = false;
+				animationIndex = 0;
+			}
+
+			point = routeData[animationIndex];
+			nextPoint = routeData[animationIndex + 10];
+		}
+
+		x = std::get<0>(point) - routePreview->getOffsetX();
+		y = -(std::get<1>(point) - routePreview->getOffsetY());
+		z = -std::get<2>(point);
+
+		x1 = std::get<0>(nextPoint) - routePreview->getOffsetX();
+		y1 = -(std::get<1>(nextPoint) - routePreview->getOffsetY());
+		z1 = -std::get<2>(nextPoint);
+
+		glm::vec3 bicyclePos(x, y, z);
+		glm::vec3 bicyclePosNext(x1,y1,z1);
+		bicycle.UpdateModel(view_matrix, bicyclePos, bicyclePosNext);
 		bicycle.SetProjection(projection_matrix);
 		bicycle.Draw();
 

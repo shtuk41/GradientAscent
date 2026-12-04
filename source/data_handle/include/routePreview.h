@@ -18,14 +18,20 @@ private:
     std::vector<GLfloat> location;
     std::vector<GLfloat> color;
 
-    std::vector<std::tuple<int, int, float, float, float>> routeData;
+    float offsetX;
+    float offsetY;
+
+    std::vector<std::tuple<int, int, float, float, float, std::int64_t>> routeData;
     float gradientScaler;
 public:
 
-    RoutePreview(std::vector<std::tuple<int, int, float, float, float>> &routeData, float useGradientScaler);
+    RoutePreview(std::vector<std::tuple<int, int, float, float, float, std::int64_t>> &routeData, float useGradientScaler);
     ~RoutePreview();
 
     void SetProjection(glm::mat4 p);
+
+    float getOffsetX() const { return offsetX; }
+    float getOffsetY() const { return offsetY; }
 
     virtual void UpdateModel(const glm::mat4& cam_view);
     virtual void Setup();
