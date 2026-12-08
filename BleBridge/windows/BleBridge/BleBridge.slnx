@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BleBridge.Test/BleBridge.Test.csproj" />
+  <Project Path="BleBridge/BleBridge.csproj" />
+</Solution>
