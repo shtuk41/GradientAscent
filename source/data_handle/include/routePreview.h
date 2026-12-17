@@ -6,6 +6,7 @@
 #include <GL/glew.h>
 #include <glm/glm.hpp>
 #include <render_object.h>
+#include <route_container.h>
 
 class RoutePreview : public RenderObject
 {
@@ -21,11 +22,11 @@ private:
     float offsetX;
     float offsetY;
 
-    std::vector<std::tuple<int, int, float, float, float, std::int64_t>> routeData;
+    std::vector<route_point> routeData;
     float gradientScaler;
 public:
 
-    RoutePreview(std::vector<std::tuple<int, int, float, float, float, std::int64_t>> &routeData, float useGradientScaler);
+    RoutePreview(std::vector<route_point> &routeData, float useGradientScaler);
     ~RoutePreview();
 
     void SetProjection(glm::mat4 p);

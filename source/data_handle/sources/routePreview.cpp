@@ -14,7 +14,7 @@ struct RoadVertex
     RGBA color;
 };
 
-RoutePreview::RoutePreview(std::vector<std::tuple<int, int, float, float, float, std::int64_t>>& rt, float useGradientScaler) : 
+RoutePreview::RoutePreview(std::vector<route_point>& rt, float useGradientScaler) : 
                         routeData(rt),
                         gradientScaler(useGradientScaler),
                         offsetX(0.0f), 
@@ -50,8 +50,8 @@ void RoutePreview::Setup()
 
         for (const auto& point : routeData)
         {
-            sumX += std::get<0>(point);
-            sumY += std::get<1>(point);
+            sumX += (point.x);
+            sumY += (point.y);
         }
 
         offsetX = sumX / routeData.size();
@@ -81,8 +81,8 @@ void RoutePreview::Setup()
                         {
                             const auto& p1 = routeData[idx1];
                             const auto& p2 = routeData[idx2];
-                            glm::vec2 diff(static_cast<float>(std::get<0>(p2) - std::get<0>(p1)),
-                                            static_cast<float>(std::get<1>(p2) - std::get<1>(p1)));
+                            glm::vec2 diff(static_cast<float>(p2.x - p1.x),
+                                            static_cast<float>(p2.y - p1.y));
                             glm::vec2 dir = safeNormalize(diff);
                             return glm::vec2(-dir.y, dir.x);
                         };
@@ -109,10 +109,10 @@ void RoutePreview::Setup()
         }
 
         const auto& pt = routeData[i];
-        float t = static_cast<float>(std::get<2>(pt));
+        float t = static_cast<float>(pt.elevation);
         glm::vec3 pos(
-            static_cast<float>(std::get<0>(pt)) - offsetX,
-            static_cast<float>(std::get<1>(pt)) - offsetY,
+            static_cast<float>(pt.x) - offsetX,
+            static_cast<float>(pt.y) - offsetY,
             t
         );
 
@@ -121,7 +121,7 @@ void RoutePreview::Setup()
         left.z = pos.z;
         right.z = pos.z;
 
-        RGBA col = gradientToColor(std::get<3>(pt), gradientScaler);
+        RGBA col = gradientToColor(pt.gradient, gradientScaler);
         roadVertices.push_back({ left, right, col });
     }
 

@@ -26,6 +26,7 @@
 #include <routePreview.h>
 #include <window.h>
 #include <bicycle.h>
+#include <route_container.h>
 
 
 std::unique_ptr<Context> context;
@@ -48,117 +49,56 @@ int main()
 	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Victoria.gpx)");
 	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\SaturdayRide.gpx)");
 	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Afternoon_Ride_Jordan.gpx)");
-	fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Lunch_Ride_Alex.gpx)");
+	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Lunch_Ride_Alex.gpx)");
 	//fs::path testosmpdfpath(R"(D:\Files\GradientAscent\data\north-america-latest.osm.pbf)");
 	fs::path testosmpdfpath(R"(D:\Files\GradientAscent\data\minnesota-261022.osm.pbf)");
+	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)");
+	fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)");
 
-	std::vector<std::tuple<int, int, float, float, float, std::int64_t>> routeData;
+
+	std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
+													{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)")}};
+
+	if (multi_route.size() > 2)
+	{
+		std::cout << "Maximum number of routes is 2.  Exiting...";
+		return 0;
+	}
+
+	route_container routes(multi_route);
 
 	map_container mapContainer;
 
 	try
 	{
-
-		gpx track(testgpxpath);
-
-		std::string trackName = testgpxpath.stem().string();;
-
-		auto [minlat, maxlat, minlon, maxlon] = track.getMinMaxLatLon();
-		std::cout << std::format("{}, {}, {}, {}\n", minlat, maxlat, minlon, maxlon);
-		ot_data_download(trackName + ".tif", minlat, maxlat, minlon, maxlon, 0.01f);
-		//warp_dem_to_utm(trackName + ".tif", trackName + "_5m.tif", 5.0);
-		fs::path geofilepath(trackName + ".tif");
-		tiff_data_handler tiffHandler(geofilepath);
-
+		
 		std::cout << "Started loading osm.pdf file: " << testosmpdfpath.string() << std::endl;
-		os_data_handler osHandler(&tiffHandler, testosmpdfpath, minlon, minlat, maxlon, maxlat);
 
-		size_t polygonsFilled = osHandler.fillMultipolygons(mapContainer);
+		std::string tifFilename = "common.tif";
+
+		auto bc = routes.getBoundingCoordinates();
+
+		if (!bc.has_value())
+			throw std::runtime_error("looks like no valid routes found");
+
+		const bounding_coordinates& boundingcoords = bc.value();
+
+		ot_data_download(tifFilename,
+					boundingcoords.minlat,
+					boundingcoords.maxlat,
+					boundingcoords.minlon,
+					boundingcoords.maxlon, 0.01f);
+
+		fs::path geofilepath(tifFilename);
+		tiff_data_handler  tiffHandler(geofilepath);
+
+		os_data_handler osHandler(testosmpdfpath, boundingcoords.minlon, boundingcoords.minlat, boundingcoords.maxlon, boundingcoords.maxlat);
+		
+		size_t polygonsFilled = osHandler.fillMultipolygons(&tiffHandler, mapContainer);
 
 		std::cout << std::format("Number of polygons filled for drawing: {}\n", polygonsFilled);
 
-		auto trackpoints = track.getTrackpoints();
-		std::cout << std::format("number of points: {}\n", trackpoints.size());
-
-		routeData.reserve(trackpoints.size());
-
-		trackpoint tp = trackpoints.front();
-
-		float lastvalidElevation = std::numeric_limits<float>::quiet_NaN();;
-		//int line = 0;
-		//std::ofstream elevationFile("elevation.csv", std::ios::trunc);
-
-		int row_last = -9999, col_last = -9999;
-
-		auto centerLocation = track.getCenterLocation();
-		float center_x, center_y;
-		GEO_DATA_ERROR error = tiffHandler.getMetricCoordinates(centerLocation.first, centerLocation.second, center_x, center_y);
-
-		if (error != GEO_DATA_ERROR::GEO_DATA_NO_ERROR)
-			throw std::runtime_error("error while calculating metric coordinates for center location");
-
-		for (auto& t : trackpoints)
-		{
-			//std::cout << std::format("Lat {}, Lon {}, Elevation {} at time {}\n", t.lat, t.lon, t.elevation, t.time);
-
-			float elevation;
-				
-			GEO_DATA_ERROR error = tiffHandler.getElevation(t.lat, t.lon, elevation);
-
-			if (error == GEO_DATA_ERROR::GEO_DATA_NO_ERROR)
-			{
-				lastvalidElevation = elevation;
-			}
-			else if (std::isnan(lastvalidElevation))
-			{
-				continue;
-			}
-			else
-			{
-				elevation = lastvalidElevation;
-			}
-
-			//std::string writeLine =  std::format("{},{},\n", line, elevation);
-			//elevationFile.write(writeLine.c_str(), writeLine.length());
-			//line += 1;
-
-			//float difference = t.elevation - elevation;
-
-			//std::cout << std::format("{}tiff elevation {}, difference is {} {}\n", GREEN, elevation, difference, RESET);
-			tiffHandler.putTreckPoint(t.lat, t.lon);
-
-			int row, col;
-
-			GEO_DATA_ERROR pixelError = tiffHandler.getPixelCoordinate(t.lat, t.lon, row, col);
-
-			bool samePoint = (row == row_last && col == col_last);
-
-
-			if (pixelError == GEO_DATA_ERROR::GEO_DATA_NO_ERROR && !samePoint)
-			{
-				float gradient, distance;
-				computeGradientDistance(tp, t, gradient, distance);
-				float x, y;
-				GEO_DATA_ERROR error = tiffHandler.getMetricCoordinates(t.lat, t.lon, x, y);
-
-				if (error != GEO_DATA_ERROR::GEO_DATA_NO_ERROR)
-					throw std::runtime_error(std::format("error while caclulating metric coordinates for {} {}", t.lat, t.lon));
-
-				std::chrono::seconds sec_duration =
-					std::chrono::duration_cast<std::chrono::seconds>(t.time.time_since_epoch());
-				
-				std::int64_t total_seconds = sec_duration.count();
-
-				routeData.push_back({ int(x), -int(y), elevation * 10, gradient, distance, total_seconds});
-			}
-
-			tp = t;
-
-			row_last = row;
-			col_last = col;
-		}
-
-		std::cout << std::format("Saved points: {} vs reserved {}\n", routeData.size(), routeData.capacity());
+		routes.calculateTracks(&tiffHandler);
 	}
 	catch (std::exception& e)
 	{
@@ -166,10 +106,10 @@ int main()
 		return 0;
 	}
 
-	smoothGradient(routeData, 21);
+	routes.smoothGradient(21);
 
-	float minimumGradient = getMinRouteGradient(routeData);
-	float maximumGradient = getMaxRouteGradient(routeData);
+	float minimumGradient = routes.getMinRouteGradient();
+	float maximumGradient = routes.getMaxRouteGradient();
 
 	glfwSetErrorCallback(glfw_error_callback);
 
@@ -201,16 +141,9 @@ int main()
 	}
 
 	Camera cameraGlobal(window.GetHandler(), 3.0);
-	Camera routeCamera(window.GetHandler(), 3.0);
 
 	glm::vec3 current_pos = glm::vec3(0.0f, 0.0f, 1000.0f );
 	cameraGlobal.setPosition(current_pos);
-
-	glm::vec3 current_route_pos = glm::vec3(11229.0f, -5805.0f, 3100.0f);
-	routeCamera.setPosition(current_route_pos);
-
-	glm::vec3 current_route_direction = glm::vec3(0.0f, 0.0f, 1.0f);
-	routeCamera.setDirection(current_route_direction);
 
 	Axes3d axes3d(1.2, 1.2, -1.2);
 	axes3d.Setup();
@@ -218,10 +151,10 @@ int main()
 	Bicycle bicycle;
 	bicycle.Setup();
 
-	std::unique_ptr<RoutePreview> routePreview = std::make_unique<RoutePreview>(routeData, maximumGradient);
+	std::unique_ptr<RoutePreview> routePreview = std::make_unique<RoutePreview>(routes["ride1"], maximumGradient);
 	routePreview->Setup();
 
-	std::unique_ptr<MapPreview> mapPreview = std::make_unique<MapPreview>(&mapContainer, &routeData);
+	std::unique_ptr<MapPreview> mapPreview = std::make_unique<MapPreview>(&mapContainer, &routes["ride1"]);
 	mapPreview->Setup();
 
 	IMGUI_CHECKVERSION();
@@ -270,7 +203,7 @@ int main()
 			ImGui::SameLine();
 			if (ImGui::Button("recalc"))
 			{
-				routePreview = std::make_unique<RoutePreview>(routeData, gradientScaleMax);
+				routePreview = std::make_unique<RoutePreview>(routes["ride1"], gradientScaleMax);
 				routePreview->Setup();
 			}
 			ImGui::Separator();
@@ -347,14 +280,8 @@ int main()
 		}
 		else
 		{
-			auto orient = glm::angleAxis(glm::radians(180.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-
-			routeCamera.computeViewProjectionMatrices(45.0f,
-														4.0f/3.0f,
-														-10000.0f, 
-														10000.0f,
-														//context->orientation
-														orient);
+			std::cout << "No other camera is defined" << std::endl;
+			return 0;
 		}
 
 		glm::mat4 projection_matrix;
@@ -367,8 +294,8 @@ int main()
 		}
 		else
 		{
-			projection_matrix = routeCamera.getProjectionMatrix();
-			view_matrix = routeCamera.getViewMatrix();
+			std::cout << "No other camera is defined" << std::endl;
+			return 0;
 		}
 
 		Controls::moveback = false;
@@ -403,31 +330,31 @@ int main()
 
 		glUseProgram(bicycle.GetProgramId());
 
-		auto point = routeData[0];
-		auto nextPoint = routeData[10];
+		auto point = routes["ride1"][0];
+		auto nextPoint = routes["ride1"][10];
 		float x, y, z, x1, y1, z1;
 
 		if (animationStart)
 		{
 			animationIndex += animationSpeed;
 						
-			if (animationIndex >= routeData.size() - 11)
+			if (animationIndex >= routes["ride1"].size() - 11)
 			{
 				animationStart = false;
 				animationIndex = 0;
 			}
 
-			point = routeData[animationIndex];
-			nextPoint = routeData[animationIndex + 10];
+			point = routes["ride1"][animationIndex];
+			nextPoint = routes["ride1"][animationIndex + 10];
 		}
 
-		x = std::get<0>(point) - routePreview->getOffsetX();
-		y = -(std::get<1>(point) - routePreview->getOffsetY());
-		z = -std::get<2>(point);
+		x = (point.x) - routePreview->getOffsetX();
+		y = -(point.y - routePreview->getOffsetY());
+		z = -point.elevation;
 
-		x1 = std::get<0>(nextPoint) - routePreview->getOffsetX();
-		y1 = -(std::get<1>(nextPoint) - routePreview->getOffsetY());
-		z1 = -std::get<2>(nextPoint);
+		x1 = (nextPoint.x) - routePreview->getOffsetX();
+		y1 = -(nextPoint.y - routePreview->getOffsetY());
+		z1 = -(nextPoint.elevation);
 
 		glm::vec3 bicyclePos(x, y, z);
 		glm::vec3 bicyclePosNext(x1,y1,z1);

@@ -48,6 +48,7 @@ set (MY_SOURCES
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/os_data_handler.cpp"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/geo_data_utility.cpp"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/bicycle.cpp"
+	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/route_container.cpp"
 	
 )
 
@@ -67,6 +68,7 @@ set(MY_HEADERS
 	"${CMAKE_SOURCE_DIR}/source/data_handle/include/volume.h"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/include/window.h"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/include/bicycle.h"
+	"${CMAKE_SOURCE_DIR}/source/data_handle/include/route_container.h"
 	"${CMAKE_SOURCE_DIR}/include/common_defs.h" 
 	"${CMAKE_SOURCE_DIR}/include/activity_stream.h" 
     "${CMAKE_SOURCE_DIR}/include/geo_data_handler.h"

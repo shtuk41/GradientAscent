@@ -8,6 +8,7 @@
 #include <render_object.h>
 
 #include <mapContainer.h>
+#include <route_container.h>
 
 class MapPreview : public RenderObject
 {
@@ -20,11 +21,11 @@ private:
     std::vector<glm::vec3> location;
     std::vector<glm::vec4> color;
     map_container* mapContainer;
-    std::vector<std::tuple<int, int, float, float, float, std::int64_t>>* routeData;
+    std::vector<route_point>* routeData;
 
 public:
 
-    MapPreview(map_container*  container, std::vector<std::tuple<int, int, float, float, float, std::int64_t>>* rt);
+    MapPreview(map_container*  container, std::vector<route_point>* rt);
     ~MapPreview();
 
     void SetProjection(glm::mat4 p);

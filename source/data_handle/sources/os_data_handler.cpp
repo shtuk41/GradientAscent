@@ -1,7 +1,6 @@
 #include <geo_data_handler.h>
 
-os_data_handler::os_data_handler(tiff_data_handler* tiff_data_ref, const fs::path& geoFilePath, float min_lon, float min_lat, float max_lon, float max_lat) :
-	tiff_data(tiff_data_ref),
+os_data_handler::os_data_handler(const fs::path& geoFilePath, float min_lon, float min_lat, float max_lon, float max_lat) :
 	geoFilePath(geoFilePath)
 {
 	gpkgPath = geoFilePath;
@@ -58,7 +57,7 @@ void os_data_handler::createGpkg(fs::path& gpkgPath, float min_lon, float min_la
 	}
 }
 
-size_t os_data_handler::fillMultipolygons(map_container &container)
+size_t os_data_handler::fillMultipolygons(tiff_data_handler* tiff_data, map_container &container)
 {
 	int countPolygons = 0;
 

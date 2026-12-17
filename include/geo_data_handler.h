@@ -65,10 +65,9 @@ class os_data_handler
 private:
 	fs::path geoFilePath;
 	fs::path gpkgPath;
-	tiff_data_handler* tiff_data;
 
 	void createGpkg(fs::path& gpkgPath, float min_lon, float min_lat, float max_lon, float max_lat);
 public:
-	os_data_handler(tiff_data_handler * tiff_data_ref, const fs::path &geoFilePath, float min_lon, float min_lat, float max_lon, float max_lat);
-	size_t fillMultipolygons(map_container& container);
+	os_data_handler(const fs::path &geoFilePath, float min_lon, float min_lat, float max_lon, float max_lat);
+	size_t fillMultipolygons(tiff_data_handler* tiff_data, map_container& container);
 };

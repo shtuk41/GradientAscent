@@ -120,7 +120,7 @@ class gpx : public activity
 {
 private:
 
-	void parseFIle(fs::path gpxFilePath)
+	void parseFile(fs::path gpxFilePath)
 	{
 		std::ifstream file(gpxFilePath.c_str());
 		
@@ -212,15 +212,15 @@ private:
 	}
 
 public:
+	gpx() {}
 	gpx(fs::path gpxFilePath)
 	{
 		if (fs::exists(gpxFilePath))
 		{
-			parseFIle(gpxFilePath);
+			parseFile(gpxFilePath);
 			return;
 		}
 
 		throw std::runtime_error(std::format("file {} does not exist", gpxFilePath.string()));
 	}
-
 };

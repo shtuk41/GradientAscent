@@ -17,7 +17,7 @@
 
 const float defined_height = 50.0f;
 
-MapPreview::MapPreview(map_container* container, std::vector<std::tuple<int, int, float, float, float, std::int64_t>>* rt) 
+MapPreview::MapPreview(map_container* container, std::vector<route_point>* rt) 
                     : mapContainer(container), routeData(rt)
 {
 
@@ -61,8 +61,8 @@ void MapPreview::Setup()
 
         for (const auto& point : *routeData)
         {
-            sumX += std::get<0>(point);
-            sumY += std::get<1>(point);
+            sumX += point.x;
+            sumY += point.y;
         }
 
         offsetX = sumX / (*routeData).size();
