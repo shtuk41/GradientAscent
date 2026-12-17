@@ -22,7 +22,7 @@ private:
 
 public:
 
-	Bicycle();
+	Bicycle(glm::vec4);
 	~Bicycle();
 	
 	void SetNumberOfTriangles(unsigned int t);

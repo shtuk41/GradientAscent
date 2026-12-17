@@ -6,7 +6,7 @@
 #include <optionsreader.h>
 #include <cad_parser.h>
 
-Bicycle::Bicycle() : numberOfTriangles(0)
+Bicycle::Bicycle(glm::vec4 color) : numberOfTriangles(0)
 {
 	output_data d = CadParser::ParseToTriangleMesh(R"(D:\Files\GradientAscent\graphics\bicycle\bicycle.stl)", 
 													numberOfTriangles, 
@@ -15,6 +15,11 @@ Bicycle::Bicycle() : numberOfTriangles(0)
 	v4Vertices = d.output;
 	v3Normal = d.normal;
 	v4AmbientDiffuseColor = new glm::vec4[numberOfTriangles * 3];
+
+	for (int nt = 0; nt < (int)GetNumberOfTriangles() * 3; nt++)
+	{
+		v4AmbientDiffuseColor[nt] = color;
+	}
 }
 
 Bicycle::~Bicycle()
@@ -28,12 +33,6 @@ void Bicycle::Setup()
 	model_matrix = glm::mat4(1.0f);
 
 	program_id = LoadShaders(".\\shaders\\bicycle.vert", ".\\shaders\\bicycle.frag");
-
-
-	for (int nt = 0; nt < (int)GetNumberOfTriangles() * 3; nt++)
-	{
-		v4AmbientDiffuseColor[nt] = glm::vec4(1.0f, 0.5f, 0.5f, 1.0f);
-	}
 
 	glGenVertexArrays(1, vao);
 	glGenBuffers(3, vbo);

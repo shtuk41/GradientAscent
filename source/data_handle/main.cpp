@@ -148,7 +148,7 @@ int main()
 	Axes3d axes3d(1.2, 1.2, -1.2);
 	axes3d.Setup();
 
-	Bicycle bicycle;
+	Bicycle bicycle(glm::vec4(1.0f,0.0f,0.0f,1.0f));
 	bicycle.Setup();
 
 	std::unique_ptr<RoutePreview> routePreview = std::make_unique<RoutePreview>(routes["ride1"], maximumGradient);

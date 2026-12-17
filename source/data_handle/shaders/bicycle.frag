@@ -44,6 +44,9 @@ vec4 Specular(vec3 n, vec3 h, vec4 clr,vec3 l, vec4 direction)
 
 void main()
 {
+		outputColor = theColor;
+		return;
+
 		vec4 ambient_light = vec4(1.0,1.0,1.0,0.8);
 
 		vec4 lighColor = vec4(1.0,1.0,1.0,0.5);
@@ -65,11 +68,11 @@ void main()
 			spec = vec4(0,0,0,1);
 		}
 
-		// outputColor = theColor;
+		outputColor = theColor;
 
 		//outputColor = diff + spec + ambient_light;
 
-		outputColor = diff + ambient_light;
+		//outputColor = diff + ambient_light;
 		
 		//outputColor = vec4(1,0,0,1);
 }
