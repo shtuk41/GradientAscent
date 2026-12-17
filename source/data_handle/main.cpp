@@ -148,13 +148,22 @@ int main()
 	Axes3d axes3d(1.2, 1.2, -1.2);
 	axes3d.Setup();
 
-	Bicycle bicycle(glm::vec4(1.0f,0.0f,0.0f,1.0f));
-	bicycle.Setup();
+	Bicycle bicycle1(glm::vec4(1.0f,0.0f,0.0f,1.0f));
+	bicycle1.Setup();
 
-	std::unique_ptr<RoutePreview> routePreview = std::make_unique<RoutePreview>(routes["ride1"], maximumGradient);
-	routePreview->Setup();
+	Bicycle bicycle2(glm::vec4(0.0f, 1.0f, 1.0f, 1.0f));
+	bicycle2.Setup();
 
-	std::unique_ptr<MapPreview> mapPreview = std::make_unique<MapPreview>(&mapContainer, &routes["ride1"]);
+	std::unique_ptr<RoutePreview> routePreview1 = std::make_unique<RoutePreview>(routes["ride1"], maximumGradient);
+	routePreview1->Setup();
+
+	std::unique_ptr<MapPreview> mapPreview1 = std::make_unique<MapPreview>(&mapContainer, &routes["ride1"]);
+	mapPreview1->Setup();
+
+	std::unique_ptr<RoutePreview> routePreview2 = std::make_unique<RoutePreview>(routes["ride2"], maximumGradient);
+	routePreview2->Setup();
+
+	std::unique_ptr<MapPreview> mapPreview = std::make_unique<MapPreview>(&mapContainer, &routes["ride2"]);
 	mapPreview->Setup();
 
 	IMGUI_CHECKVERSION();
@@ -173,8 +182,10 @@ int main()
 	float gradientScaleMax = maximumGradient;
 
 	int animationSpeed = 1;
-	int animationStart = false;
-	int animationIndex = 0;
+	int animationStart1 = false;
+	int animationIndex1 = 0;
+	int animationStart2 = false;
+	int animationIndex2 = 0;
 
 	while (!glfwWindowShouldClose(window.GetHandler()))
 	{
@@ -203,8 +214,10 @@ int main()
 			ImGui::SameLine();
 			if (ImGui::Button("recalc"))
 			{
-				routePreview = std::make_unique<RoutePreview>(routes["ride1"], gradientScaleMax);
-				routePreview->Setup();
+				routePreview1 = std::make_unique<RoutePreview>(routes["ride1"], gradientScaleMax);
+				routePreview1->Setup();
+				routePreview2 = std::make_unique<RoutePreview>(routes["ride2"], gradientScaleMax);
+				routePreview2->Setup();
 			}
 			ImGui::Separator();
 
@@ -230,7 +243,8 @@ int main()
 			ImGui::SameLine();
 			if (ImGui::Button(button_label))
 			{
-				animationStart = true;
+				animationStart1 = true;
+				animationStart2 = true;
 			}
 			ImGui::Separator();
 
@@ -318,49 +332,90 @@ int main()
 		//planeXY.SetProjection(projection_matrix);
 		//planeXY.Draw();
 
-		glUseProgram(routePreview->GetProgramId());
-		routePreview->UpdateModel(view_matrix);
-		routePreview->SetProjection(projection_matrix);
-		routePreview->Draw();
+		glUseProgram(routePreview1->GetProgramId());
+		routePreview1->UpdateModel(view_matrix);
+		routePreview1->SetProjection(projection_matrix);
+		routePreview1->Draw();
+
+		glUseProgram(routePreview2->GetProgramId());
+		routePreview2->UpdateModel(view_matrix);
+		routePreview2->SetProjection(projection_matrix);
+		routePreview2->Draw();
 
 		glUseProgram(mapPreview->GetProgramId());
 		mapPreview->UpdateModel(view_matrix);
 		mapPreview->SetProjection(projection_matrix);
 		mapPreview->Draw();
 
-		glUseProgram(bicycle.GetProgramId());
+		glUseProgram(bicycle1.GetProgramId());
+		glUseProgram(bicycle2.GetProgramId());
 
-		auto point = routes["ride1"][0];
-		auto nextPoint = routes["ride1"][10];
-		float x, y, z, x1, y1, z1;
+		auto point1 = routes["ride1"][0];
+		auto nextPoint1 = routes["ride1"][10];
 
-		if (animationStart)
+		auto point2 = routes["ride2"][0];
+		auto nextPoint2 = routes["ride2"][10];
+
+		float x_1, y_1, z_1, x1_1, y1_1, z1_1;
+		float x_2, y_2, z_2, x1_2, y1_2, z1_2;
+		
+		//bike 1
+		if (animationStart1)
 		{
-			animationIndex += animationSpeed;
+			animationIndex1 += animationSpeed;
 						
-			if (animationIndex >= routes["ride1"].size() - 11)
+			if (animationIndex1 >= routes["ride1"].size() - 11)
 			{
-				animationStart = false;
-				animationIndex = 0;
+				animationStart1 = false;
+				animationIndex1 = 0;
 			}
 
-			point = routes["ride1"][animationIndex];
-			nextPoint = routes["ride1"][animationIndex + 10];
+			point1 = routes["ride1"][animationIndex1];
+			nextPoint1 = routes["ride1"][animationIndex1 + 10];
 		}
 
-		x = (point.x) - routePreview->getOffsetX();
-		y = -(point.y - routePreview->getOffsetY());
-		z = -point.elevation;
+		x_1 = (point1.x) - routePreview1->getOffsetX();
+		y_1 = -(point1.y - routePreview1->getOffsetY());
+		z_1 = -point1.elevation;
 
-		x1 = (nextPoint.x) - routePreview->getOffsetX();
-		y1 = -(nextPoint.y - routePreview->getOffsetY());
-		z1 = -(nextPoint.elevation);
+		x1_1 = (nextPoint1.x) - routePreview1->getOffsetX();
+		y1_1 = -(nextPoint1.y - routePreview1->getOffsetY());
+		z1_1 = -(nextPoint1.elevation);
 
-		glm::vec3 bicyclePos(x, y, z);
-		glm::vec3 bicyclePosNext(x1,y1,z1);
-		bicycle.UpdateModel(view_matrix, bicyclePos, bicyclePosNext);
-		bicycle.SetProjection(projection_matrix);
-		bicycle.Draw();
+		glm::vec3 bicycle1Pos(x_1, y_1, z_1);
+		glm::vec3 bicycle1PosNext(x1_1,y1_1,z1_1);
+		bicycle1.UpdateModel(view_matrix, bicycle1Pos, bicycle1PosNext);
+		bicycle1.SetProjection(projection_matrix);
+		bicycle1.Draw();
+
+		//bike 2
+		if (animationStart2)
+		{
+			animationIndex2 += animationSpeed;
+
+			if (animationIndex2 >= routes["ride2"].size() - 11)
+			{
+				animationStart2 = false;
+				animationIndex2 = 0;
+			}
+
+			point2 = routes["ride2"][animationIndex2];
+			nextPoint2 = routes["ride2"][animationIndex2 + 10];
+		}
+
+		x_2 = (point2.x) - routePreview2->getOffsetX();
+		y_2 = -(point2.y - routePreview2->getOffsetY());
+		z_2 = -point2.elevation;
+
+		x1_2 = (nextPoint2.x) - routePreview2->getOffsetX();
+		y1_2 = -(nextPoint2.y - routePreview2->getOffsetY());
+		z1_2 = -(nextPoint2.elevation);
+
+		glm::vec3 bicycle2Pos(x_2, y_2, z_2);
+		glm::vec3 bicycle2PosNext(x1_2, y1_2, z1_2);
+		bicycle2.UpdateModel(view_matrix, bicycle2Pos, bicycle2PosNext);
+		bicycle2.SetProjection(projection_matrix);
+		bicycle2.Draw();
 
 		glfwSwapBuffers(window.GetHandler());
 	}

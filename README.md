@@ -4,11 +4,13 @@ A simulator for riding real-world geospatial terrain on a smart bike trainer..
 
 <!--This platform maps real-world GPS tracks (such as Strava routes) directly onto underlying Digital Elevation Models (DEMs) to dynamically simulate real-world topography.-->
 
-![Started map](README/previewRouteBikeAnimation.png)
+![Side by side view routes](README/sidebysideview.png)
 
-![Started map](README/mound.png)
+![Single bicycle](README/previewRouteBikeAnimation.png)
 
-![Started map](README/jordan.png)
+![Mound](README/mound.png)
+
+![Eagan](README/jordan.png)
 
 ![Started map](README/startedMap.png)
 
