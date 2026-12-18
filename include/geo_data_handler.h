@@ -52,6 +52,7 @@ public:
 	GEO_DATA_ERROR getMetricCoordinates(float lat, float lon, float& x, float& y);
 	GEO_DATA_ERROR getElevation(float lat, float lon, float& elevation);
 	GEO_DATA_ERROR getPixelCoordinate(float lat, float lon, int& row, int& column);
+	GEO_DATA_ERROR getMiddleXY(float& xOffset, float& yOffset);
 	void putTreckPoint(float lat, float lon);
 };
 

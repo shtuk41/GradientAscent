@@ -4,6 +4,8 @@ A simulator for riding real-world geospatial terrain on a smart bike trainer..
 
 <!--This platform maps real-world GPS tracks (such as Strava routes) directly onto underlying Digital Elevation Models (DEMs) to dynamically simulate real-world topography.-->
 
+![Side by side with Victoria](README/sidebyside2.PNG)
+
 ![Side by side view routes](README/sidebysideview.PNG)
 
 ![Single bicycle](README/previewRouteBikeAnimation.png)

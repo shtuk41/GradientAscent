@@ -81,6 +81,8 @@ public:
 			bounds.maxlon = (std::max)(bounds.maxlon, box.maxlon);
 		}
 
+		std::cout << "Final bounds: " << bounds.minlat << "," << bounds.maxlat << "," << bounds.minlon << "," << bounds.maxlon << std::endl;
+
 		return bounds;
 	}
 

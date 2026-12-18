@@ -26,7 +26,7 @@ private:
     float gradientScaler;
 public:
 
-    RoutePreview(std::vector<route_point> &routeData, float useGradientScaler);
+    RoutePreview(std::vector<route_point> &routeData, float useGradientScaler, float xOffset, float yOffset);
     ~RoutePreview();
 
     void SetProjection(glm::mat4 p);

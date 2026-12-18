@@ -17,8 +17,8 @@
 
 const float defined_height = 50.0f;
 
-MapPreview::MapPreview(map_container* container, std::vector<route_point>* rt) 
-                    : mapContainer(container), routeData(rt)
+MapPreview::MapPreview(map_container* container, float xOffset, float yOffset) 
+                    : mapContainer(container), offsetX(xOffset), offsetY(yOffset)
 {
 
 }
@@ -33,41 +33,15 @@ MapPreview::~MapPreview()
 
 void MapPreview::Setup()
 {
-//#ifdef _WIN32	
-//    program_id = LoadShaders(".\\shaders\\map.vert", ".\\shaders\\map.frag");
-//#elif defined (__linux__)
-//    program_id = LoadShaders("./shaders/map.vert", "./shaders/map.frag");
-//#endif
-
-//TODO: temporary
 #ifdef _WIN32	
     program_id = LoadShaders(".\\shaders\\axisPlane.vert", ".\\shaders\\axisPlane.frag");
 #elif defined (__linux__)
     program_id = LoadShaders("./shaders/axisPlane.vert", "./shaders/axisPlane.frag");
 #endif
 
-    // std::vector<GLfloat> location;
-    //std::vector<GLfloat> color;
-    float offsetX = 0.0f;
-    float offsetY = 0.0f;
     float trackWidth = 100.0f;
     glm::vec3 current(0.0f, 0.0f, 0.0f);
     glm::vec3 prev(0.0f, 0.0f, 0.0f);
-
-    if (!routeData->empty())
-    {
-        float sumX = 0.0f;
-        float sumY = 0.0f;
-
-        for (const auto& point : *routeData)
-        {
-            sumX += point.x;
-            sumY += point.y;
-        }
-
-        offsetX = sumX / (*routeData).size();
-        offsetY = sumY / (*routeData).size();
-    }
 
     if (mapContainer->polygons.size() > 0)
     {

@@ -53,11 +53,13 @@ int main()
 	//fs::path testosmpdfpath(R"(D:\Files\GradientAscent\data\north-america-latest.osm.pbf)");
 	fs::path testosmpdfpath(R"(D:\Files\GradientAscent\data\minnesota-261022.osm.pbf)");
 	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)");
-	fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)");
+	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)");
 
 
+	//std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
+	//												{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)")}};
 	std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
-													{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)")}};
+													{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Victoria.gpx)")}};
 
 	if (multi_route.size() > 2)
 	{
@@ -68,6 +70,9 @@ int main()
 	route_container routes(multi_route);
 
 	map_container mapContainer;
+
+	float xOffset = 0.0f;
+	float yOffset = 0.0f;
 
 	try
 	{
@@ -91,6 +96,8 @@ int main()
 
 		fs::path geofilepath(tifFilename);
 		tiff_data_handler  tiffHandler(geofilepath);
+
+		tiffHandler.getMiddleXY(xOffset, yOffset);
 
 		os_data_handler osHandler(testosmpdfpath, boundingcoords.minlon, boundingcoords.minlat, boundingcoords.maxlon, boundingcoords.maxlat);
 		
@@ -151,19 +158,19 @@ int main()
 	Bicycle bicycle1(glm::vec4(1.0f,0.0f,0.0f,1.0f));
 	bicycle1.Setup();
 
-	Bicycle bicycle2(glm::vec4(0.0f, 1.0f, 1.0f, 1.0f));
+	Bicycle bicycle2(glm::vec4(0.0f,1.0f,1.0f,1.0f));
 	bicycle2.Setup();
 
-	std::unique_ptr<RoutePreview> routePreview1 = std::make_unique<RoutePreview>(routes["ride1"], maximumGradient);
+	std::unique_ptr<RoutePreview> routePreview1 = std::make_unique<RoutePreview>(routes["ride1"], maximumGradient, xOffset, yOffset);
 	routePreview1->Setup();
 
-	std::unique_ptr<MapPreview> mapPreview1 = std::make_unique<MapPreview>(&mapContainer, &routes["ride1"]);
+	std::unique_ptr<MapPreview> mapPreview1 = std::make_unique<MapPreview>(&mapContainer, xOffset, yOffset);
 	mapPreview1->Setup();
 
-	std::unique_ptr<RoutePreview> routePreview2 = std::make_unique<RoutePreview>(routes["ride2"], maximumGradient);
+	std::unique_ptr<RoutePreview> routePreview2 = std::make_unique<RoutePreview>(routes["ride2"], maximumGradient, xOffset, yOffset);
 	routePreview2->Setup();
 
-	std::unique_ptr<MapPreview> mapPreview = std::make_unique<MapPreview>(&mapContainer, &routes["ride2"]);
+	std::unique_ptr<MapPreview> mapPreview = std::make_unique<MapPreview>(&mapContainer, xOffset, yOffset);
 	mapPreview->Setup();
 
 	IMGUI_CHECKVERSION();
@@ -214,9 +221,9 @@ int main()
 			ImGui::SameLine();
 			if (ImGui::Button("recalc"))
 			{
-				routePreview1 = std::make_unique<RoutePreview>(routes["ride1"], gradientScaleMax);
+				routePreview1 = std::make_unique<RoutePreview>(routes["ride1"], gradientScaleMax, xOffset, yOffset);
 				routePreview1->Setup();
-				routePreview2 = std::make_unique<RoutePreview>(routes["ride2"], gradientScaleMax);
+				routePreview2 = std::make_unique<RoutePreview>(routes["ride2"], gradientScaleMax, xOffset, yOffset);
 				routePreview2->Setup();
 			}
 			ImGui::Separator();
@@ -327,10 +334,10 @@ int main()
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		glDisable(GL_DEPTH_TEST);
 
-		//glUseProgram(planeXY.GetProgramId());
-		//planeXY.UpdateModel(view_matrix);
-		//planeXY.SetProjection(projection_matrix);
-		//planeXY.Draw();
+		glUseProgram(mapPreview->GetProgramId());
+		mapPreview->UpdateModel(view_matrix);
+		mapPreview->SetProjection(projection_matrix);
+		mapPreview->Draw();
 
 		glUseProgram(routePreview1->GetProgramId());
 		routePreview1->UpdateModel(view_matrix);
@@ -341,11 +348,6 @@ int main()
 		routePreview2->UpdateModel(view_matrix);
 		routePreview2->SetProjection(projection_matrix);
 		routePreview2->Draw();
-
-		glUseProgram(mapPreview->GetProgramId());
-		mapPreview->UpdateModel(view_matrix);
-		mapPreview->SetProjection(projection_matrix);
-		mapPreview->Draw();
 
 		glUseProgram(bicycle1.GetProgramId());
 		glUseProgram(bicycle2.GetProgramId());

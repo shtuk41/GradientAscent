@@ -79,6 +79,7 @@ GEO_DATA_ERROR tiff_data_handler::getMetricCoordinates(float lat, float lon, flo
 
 }
 
+
 GEO_DATA_ERROR tiff_data_handler::getElevation(float lat, float lon, float& elevation)
 {
 	double dfPixel, dfLine;
@@ -171,5 +172,77 @@ void tiff_data_handler::putTreckPoint(float lat, float lon)
 	{
 		std::cerr << "Failed to write pixel data.\n";
 	}
+}
+
+GEO_DATA_ERROR tiff_data_handler::getMiddleXY(float& xOffset, float& yOffset)
+{
+	if (!poDataset)
+	{
+		return GEO_DATA_ERROR::GEO_DATA_INVALID_VALUE;
+	}
+
+	double gt[6];
+	if (poDataset->GetGeoTransform(gt) != CE_None)
+	{
+		return GEO_DATA_ERROR::GEO_DATA_INVALID_VALUE;
+	}
+
+	int width = poDataset->GetRasterXSize();
+	int height = poDataset->GetRasterYSize();
+
+	if (width <= 0 || height <= 0)
+	{
+		return GEO_DATA_ERROR::GEO_DATA_OUT_OF_BOUNDS;
+	}
+
+	double midX = gt[0] + (width * 0.5) * gt[1] + (height * 0.5) * gt[2];
+	double midY = gt[3] + (width * 0.5) * gt[4] + (height * 0.5) * gt[5];
+
+	if (!std::isfinite(midX) || !std::isfinite(midY))
+	{
+		return GEO_DATA_ERROR::GEO_DATA_INVALID_VALUE;
+	}
+
+	const OGRSpatialReference* srcSRS = poDataset->GetSpatialRef();
+	if (!srcSRS)
+	{
+		return GEO_DATA_ERROR::GEO_DATA_INVALID_VALUE;
+	}
+
+	// If the TIFF is in geographic coordinates (degrees), convert to UTM meters
+	if (srcSRS->IsGeographic())
+	{
+		// Enforce traditional GIS axis order (Longitude = X, Latitude = Y)
+		OGRSpatialReference srcClone = *srcSRS;
+		srcClone.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
+
+		// Calculate appropriate UTM zone from longitude (midX) and hemisphere from latitude (midY)
+		int utmZone = static_cast<int>(std::floor((midX + 180.0) / 6.0)) + 1;
+		bool isNorth = (midY >= 0.0);
+
+		OGRSpatialReference dstSRS;
+		dstSRS.SetWellKnownGeogCS("WGS84");
+		dstSRS.SetUTM(utmZone, isNorth ? 1 : 0);
+		dstSRS.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
+
+		OGRCoordinateTransformation* poTransform = OGRCreateCoordinateTransformation(&srcClone, &dstSRS);
+		if (!poTransform)
+		{
+			return GEO_DATA_ERROR::GEO_DATA_INVALID_VALUE;
+		}
+
+		if (!poTransform->Transform(1, &midX, &midY))
+		{
+			OGRCoordinateTransformation::DestroyCT(poTransform);
+			return GEO_DATA_ERROR::GEO_DATA_OUT_OF_BOUNDS;
+		}
+
+		OGRCoordinateTransformation::DestroyCT(poTransform);
+	}
+
+	xOffset = static_cast<float>(midX);
+	yOffset = static_cast<float>(-midY);
+
+	return GEO_DATA_ERROR::GEO_DATA_NO_ERROR;
 }
 

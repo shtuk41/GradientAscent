@@ -70,7 +70,7 @@ int ot_data_download(const std::string& filename, float minlat, float maxlat, fl
 			std::cerr << "curl_easy_perform() failed: " << curl_easy_strerror(res) << std::endl;
 		}
 		else {
-			std::cout << "Download completed successfully: route_elevation.tif" << std::endl;
+			std::cout << "Download completed successfully: " << filename << std::endl;
 		}
 
 		// Clean up file and curl session handles

@@ -21,11 +21,11 @@ private:
     std::vector<glm::vec3> location;
     std::vector<glm::vec4> color;
     map_container* mapContainer;
-    std::vector<route_point>* routeData;
+    float offsetX, offsetY;
 
 public:
 
-    MapPreview(map_container*  container, std::vector<route_point>* rt);
+    MapPreview(map_container* container, float xOffset, float yOffset);
     ~MapPreview();
 
     void SetProjection(glm::mat4 p);
