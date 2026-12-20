@@ -58,7 +58,7 @@ public:
 };
 
 size_t write_data(void* ptr, size_t size, size_t nmemb, void* stream);
-int ot_data_download(const std::string& filename, float minlat, float maxlat, float minlon, float maxlon, float delta);
+bool ot_data_download(const std::string& filename, float minlat, float maxlat, float minlon, float maxlon, float delta);
 inline float toRadians(float degree) { return degree * M_PI / 180.0f; }
 GEO_DATA_ERROR computeGradientDistance(trackpoint& first, trackpoint& second, float& gradient, float& distance);
 
@@ -68,9 +68,9 @@ private:
 	fs::path geoFilePath;
 	fs::path gpkgPath;
 
-	void createGpkg(fs::path& gpkgPath, float min_lon, float min_lat, float max_lon, float max_lat);
+	void createGpkg(fs::path& gpkgPath, float min_lon, float min_lat, float max_lon, float max_lat, bool override_if_exists);
 public:
-	os_data_handler(const fs::path &geoFilePath, float min_lon, float min_lat, float max_lon, float max_lat);
+	os_data_handler(const fs::path &geoFilePath, float min_lon, float min_lat, float max_lon, float max_lat, bool override_if_exists);
 	size_t fillMultipolygons(tiff_data_handler* tiff_data, map_container& container);
 };
 

@@ -56,10 +56,10 @@ int main()
 	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)");
 
 
-	//std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
-	//												{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)")}};
 	std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
-													{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Victoria.gpx)")}};
+													{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)")}};
+	//std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
+	//												{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Victoria.gpx)")}};
 
 	if (multi_route.size() > 2)
 	{
@@ -88,7 +88,7 @@ int main()
 
 		const bounding_coordinates& boundingcoords = bc.value();
 
-		ot_data_download(tifElevationFilename,
+		bool elevationDataUpdated = ot_data_download(tifElevationFilename,
 			boundingcoords.minlat,
 			boundingcoords.maxlat,
 			boundingcoords.minlon,
@@ -99,7 +99,7 @@ int main()
 
 		tiffHandler.getMiddleXY(xOffset, yOffset);
 
-		os_data_handler osHandler(testosmpdfpath, boundingcoords.minlon, boundingcoords.minlat, boundingcoords.maxlon, boundingcoords.maxlat);
+		os_data_handler osHandler(testosmpdfpath, boundingcoords.minlon, boundingcoords.minlat, boundingcoords.maxlon, boundingcoords.maxlat, elevationDataUpdated);
 		
 		size_t polygonsFilled = osHandler.fillMultipolygons(&tiffHandler, mapContainer);
 

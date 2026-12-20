@@ -11,7 +11,7 @@ size_t write_data(void* ptr, size_t size, size_t nmemb, void* stream)
 	return total_size;
 }
 
-int ot_data_download(const std::string& filename, float minlat, float maxlat, float minlon, float maxlon, float delta)
+bool ot_data_download(const std::string& filename, float minlat, float maxlat, float minlon, float maxlon, float delta)
 {
 	//
 	if (fs::exists(filename))
@@ -39,7 +39,7 @@ int ot_data_download(const std::string& filename, float minlat, float maxlat, fl
 
 				std::cout << std::format("{}Re-using elevation data...{}\n", kGreen, kReset);
 
-				return 0;
+				return false;
 			}
 		}
 	}
@@ -80,7 +80,7 @@ int ot_data_download(const std::string& filename, float minlat, float maxlat, fl
 		if (!out_file.is_open()) {
 			std::cerr << "Error: Could not open output file for writing." << std::endl;
 			curl_easy_cleanup(curl);
-			return 1;
+			return false;
 		}
 
 		// 3. Configure the curl session
@@ -110,7 +110,7 @@ int ot_data_download(const std::string& filename, float minlat, float maxlat, fl
 	}
 
 	curl_global_cleanup();
-	return 0;
+	return true;
 }
 
 GEO_DATA_ERROR computeGradientDistance(trackpoint& first, trackpoint& second, float& gradient, float& distance)

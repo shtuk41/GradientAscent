@@ -1,16 +1,16 @@
 #include <geo_data_handler.h>
 
-os_data_handler::os_data_handler(const fs::path& geoFilePath, float min_lon, float min_lat, float max_lon, float max_lat) :
+os_data_handler::os_data_handler(const fs::path& geoFilePath, float min_lon, float min_lat, float max_lon, float max_lat, bool override_if_exists) :
 	geoFilePath(geoFilePath)
 {
 	gpkgPath = geoFilePath;
 	gpkgPath.replace_filename(geoFilePath.stem().string() + ".gpkg");
-	createGpkg(gpkgPath, min_lon, min_lat, max_lon, max_lat);
+	createGpkg(gpkgPath, min_lon, min_lat, max_lon, max_lat, override_if_exists);
 }
 
-void os_data_handler::createGpkg(fs::path& gpkgPath, float min_lon, float min_lat, float max_lon, float max_lat)
+void os_data_handler::createGpkg(fs::path& gpkgPath, float min_lon, float min_lat, float max_lon, float max_lat, bool override_if_exists)
 {
-	if (!fs::exists(gpkgPath))
+	if (!fs::exists(gpkgPath) || override_if_exists)
 	{
 		std::cout << "Clipping bounding box to local GeoPackage (this runs only once)..." << std::endl;
 
