@@ -79,7 +79,7 @@ int main()
 		
 		std::cout << "Started loading osm.pdf file: " << testosmpdfpath.string() << std::endl;
 
-		std::string tifFilename = "common.tif";
+		std::string tifElevationFilename = "common.tif";
 
 		auto bc = routes.getBoundingCoordinates();
 
@@ -88,13 +88,13 @@ int main()
 
 		const bounding_coordinates& boundingcoords = bc.value();
 
-		ot_data_download(tifFilename,
-					boundingcoords.minlat,
-					boundingcoords.maxlat,
-					boundingcoords.minlon,
-					boundingcoords.maxlon, 0.01f);
+		ot_data_download(tifElevationFilename,
+			boundingcoords.minlat,
+			boundingcoords.maxlat,
+			boundingcoords.minlon,
+			boundingcoords.maxlon, 0.01f);
 
-		fs::path geofilepath(tifFilename);
+		fs::path geofilepath(tifElevationFilename);
 		tiff_data_handler  tiffHandler(geofilepath);
 
 		tiffHandler.getMiddleXY(xOffset, yOffset);

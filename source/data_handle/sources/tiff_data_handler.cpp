@@ -246,3 +246,55 @@ GEO_DATA_ERROR tiff_data_handler::getMiddleXY(float& xOffset, float& yOffset)
 	return GEO_DATA_ERROR::GEO_DATA_NO_ERROR;
 }
 
+GEO_DATA_ERROR tiff_data_handler::getCoordinates(float& minlat, float& maxlat, float& minlon, float& maxlon)
+{
+	if (!poDataset) 
+	{
+		return GEO_DATA_ERROR::GEO_DATA_INVALID_VALUE;
+	}
+
+	double gt[6] = { 0.0 };
+	if (poDataset->GetGeoTransform(gt) != CE_None)
+	{
+		return GEO_DATA_ERROR::GEO_DATA_INVALID_VALUE;
+	}
+
+	const int width = poDataset->GetRasterXSize();
+	const int height = poDataset->GetRasterYSize();
+	if (width <= 0 || height <= 0)
+	{
+		return GEO_DATA_ERROR::GEO_DATA_INVALID_VALUE;
+	}
+
+	const double x0 = gt[0];
+	const double y0 = gt[3];
+	const double x1 = gt[0] + width * gt[1] + height * gt[2];
+	const double y1 = gt[3] + width * gt[4] + height * gt[5];
+
+	const double lon_min = std::min(x0, x1);
+	const double lon_max = std::max(x0, x1);
+	const double lat_min = std::min(y0, y1);
+	const double lat_max = std::max(y0, y1);
+
+	// Optional: reproject to EPSG:4326 if m_dataset is not already geographic
+	// OGRSpatialReference src, dst; ...
+
+	if (!std::isfinite(lat_min) || !std::isfinite(lat_max) ||
+		!std::isfinite(lon_min) || !std::isfinite(lon_max))
+	{
+		return GEO_DATA_ERROR::GEO_DATA_INVALID_VALUE;
+	}
+
+	if (lat_min < -90.0 || lat_max > 90.0 || lon_min < -180.0 || lon_max > 180.0)
+	{
+		return GEO_DATA_ERROR::GEO_DATA_OUT_OF_BOUNDS;
+	}
+
+	minlat = static_cast<float>(lat_min);
+	maxlat = static_cast<float>(lat_max);
+	minlon = static_cast<float>(lon_min);
+	maxlon = static_cast<float>(lon_max);
+
+	return GEO_DATA_ERROR::GEO_DATA_NO_ERROR;
+}
+

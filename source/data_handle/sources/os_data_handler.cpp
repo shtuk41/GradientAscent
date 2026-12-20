@@ -59,6 +59,12 @@ void os_data_handler::createGpkg(fs::path& gpkgPath, float min_lon, float min_la
 
 size_t os_data_handler::fillMultipolygons(tiff_data_handler* tiff_data, map_container &container)
 {
+
+	constexpr std::string_view kGreen = "\x1b[38;2;0;255;0m";
+	constexpr std::string_view kReset = "\x1b[0m";
+
+	std::cout << std::format("{}Extracting geo data...{}\n", kGreen, kReset);
+
 	int countPolygons = 0;
 
 	if (fs::exists(gpkgPath))
@@ -262,6 +268,8 @@ size_t os_data_handler::fillMultipolygons(tiff_data_handler* tiff_data, map_cont
 
 		GDALClose(poSrcDS);
 	}
+
+	std::cout << std::format("{}Finished geo data...{}\n", kGreen, kReset);
 
 	return countPolygons;
 }

@@ -15,7 +15,39 @@ int ot_data_download(const std::string& filename, float minlat, float maxlat, fl
 {
 	//
 	if (fs::exists(filename))
-		return 0;
+	{
+
+		float minlatN, maxlatN, minlonN, maxlonN;
+
+		GEO_DATA_ERROR error = getTiffCoordinates(filename,
+			minlatN,
+			maxlatN,
+			minlonN,
+			maxlonN);
+
+		if (error == GEO_DATA_ERROR::GEO_DATA_NO_ERROR)
+		{
+			float ddelta = delta * 2;
+
+			if (fabs(minlatN - minlat) < ddelta &&
+				fabs(maxlatN - maxlat) < ddelta &&
+				fabs(minlonN - minlon) < ddelta &&
+				fabs(maxlonN - maxlon) < ddelta)
+			{
+				constexpr std::string_view kGreen = "\x1b[38;2;0;255;0m";
+				constexpr std::string_view kReset = "\x1b[0m";
+
+				std::cout << std::format("{}Re-using elevation data...{}\n", kGreen, kReset);
+
+				return 0;
+			}
+		}
+	}
+
+	constexpr std::string_view kOrange = "\x1b[38;2;255;165;0m";
+	constexpr std::string_view kReset = "\x1b[0m";
+
+	std::cout << std::format("{}Downloading elevation data...{}\n", kOrange, kReset);
 
 	// Variables for your URL construction
 	std::string api_key = OPENTOPOGRAPHY_API_KEY;
@@ -50,7 +82,6 @@ int ot_data_download(const std::string& filename, float minlat, float maxlat, fl
 			curl_easy_cleanup(curl);
 			return 1;
 		}
-
 
 		// 3. Configure the curl session
 		curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
