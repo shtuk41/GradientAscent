@@ -31,7 +31,9 @@ public:
 
     void SetProjection(glm::mat4 p);
 
+    void setOffsetX(float offset) { offsetX = offset; }
     float getOffsetX() const { return offsetX; }
+    void setOffsetY(float offset) { offsetY = offset; }
     float getOffsetY() const { return offsetY; }
 
     virtual void UpdateModel(const glm::mat4& cam_view);

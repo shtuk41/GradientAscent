@@ -12,7 +12,9 @@
 enum class CameraTypes
 {
     GLOBAL = 0,
-    ROUTE = 1
+    ROUTE = 1,
+    BIKE1 = 2,
+    BIKE2 = 3
 };
 
 class Camera
@@ -57,6 +59,7 @@ public:
 
     void computeViewProjectionMatrices(float orthoLeft, float orthoRight, float orthoBottom, float orthoTop, float orthoNear, float orthoFar, glm::quat &orientation);
     void computeViewProjectionMatrices(float fovDegrees, float aspectRatio, float nearPlane, float farPlane, glm::quat& orientation);
+    void computeViewProjectionMatrices(float fovDegrees, float aspectRatio, float nearPlane, float farPlane, const glm::vec3& position, const glm::vec3& target);
 };
 
 #endif /* CAMERA_H */

@@ -8,6 +8,8 @@ A simulator for riding real-world geospatial terrain on a smart bike trainer..
 
 ![Side by side view routes](README/sidebysideview.PNG)
 
+![First sad attempt of first perspective mode](README/firstperspectivemodefirstattempt.PNG)
+
 ![Single bicycle](README/previewRouteBikeAnimation.png)
 
 ![Mound](README/mound.png)
