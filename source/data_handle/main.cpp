@@ -191,7 +191,7 @@ int main()
 	float animationIndex1 = 0;
 	int animationStart2 = false;
 	float animationIndex2 = 0;
-	int nextIndex = 10;
+	int nextIndex = 15;
 
 	while (!glfwWindowShouldClose(window.GetHandler()))
 	{
@@ -374,7 +374,7 @@ int main()
 		}
 		else if (context->camType == CameraTypes::BIKE1)
 		{
-			glm::vec p1 = glm::vec3(x_1, y_1, z_1 + 35);
+			glm::vec p1 = glm::vec3(x_1, y_1, z_1 + 25);
 			glm::vec pNext = glm::vec3(x1_1, y1_1, z1_1 + 15);
 
 			cameraBike1.setPosition(p1);
@@ -382,8 +382,8 @@ int main()
 		}
 		else if (context->camType == CameraTypes::BIKE2)
 		{
-			glm::vec p1 = glm::vec3(x_2, y_2, z_2 + 20);
-			glm::vec pNext = glm::vec3(x1_2, y1_2, z1_2 + 20);
+			glm::vec p1 = glm::vec3(x_2, y_2, z_2 + 25);
+			glm::vec pNext = glm::vec3(x1_2, y1_2, z1_2 + 15);
 
 			cameraBike2.setPosition(p1);
 			cameraBike2.computeViewProjectionMatrices(45.0f, 4.0f / 3.0f, 0.0f, 1000.0f, p1, pNext);
