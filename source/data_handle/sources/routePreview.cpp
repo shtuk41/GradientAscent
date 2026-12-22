@@ -33,43 +33,40 @@ RoutePreview::~RoutePreview()
 
 void RoutePreview::Setup()
 {
-
-#ifdef _WIN32	
-    program_id = LoadShaders(".\\shaders\\axisPlane.vert", ".\\shaders\\axisPlane.frag"); 
-#elif defined (__linux__)
-     program_id = LoadShaders("./shaders/axisPlane.vert", "./shaders/axisPlane.frag"); 
+#ifdef _WIN32
+    program_id = LoadShaders(".\\shaders\\axisPlane.vert", ".\\shaders\\axisPlane.frag");
+#elif defined(__linux__)
+    program_id = LoadShaders("./shaders/axisPlane.vert", "./shaders/axisPlane.frag");
 #endif
 
-    float trackWidth = 50.0f;
+    const float trackWidth = 50.0f;
+    const float halfWidth = trackWidth * 0.5f;
+    const size_t n = routeData.size();
 
-    //float maxGradient = getMaxRouteGradient(routeData);
-    size_t n = routeData.size();
     if (n < 2)
-    {
         return;
-    }
 
-    float halfWidth = trackWidth / 2.0f;
+    auto safeNormalize = [](const glm::vec2& v)
+        {
+            float len = glm::length(v);
+            return (len < 1e-5f) ? glm::vec2(0.0f, 1.0f) : v / len;
+        };
 
-    auto safeNormalize = [](const glm::vec2& v) 
-                            {
-                                float len = glm::length(v);
-                                if (len < 1e-5f) 
-                                {
-                                    return glm::vec2(1.0f, 0.0f);
-                                }
-                                    return v / len;
-                            };
+    auto getNormal = [&](size_t a, size_t b)
+        {
+            glm::vec2 dir(static_cast<float>(routeData[b].x - routeData[a].x),
+                static_cast<float>(routeData[b].y - routeData[a].y));
 
-    auto getPerpendicular = [&](size_t idx1, size_t idx2) 
-                        {
-                            const auto& p1 = routeData[idx1];
-                            const auto& p2 = routeData[idx2];
-                            glm::vec2 diff(static_cast<float>(p2.x - p1.x),
-                                            static_cast<float>(p2.y - p1.y));
-                            glm::vec2 dir = safeNormalize(diff);
-                            return glm::vec2(-dir.y, dir.x);
-                        };
+            dir = safeNormalize(dir);
+            return glm::vec2(-dir.y, dir.x);
+        };
+
+    struct RoadVertex
+    {
+        glm::vec3 left;
+        glm::vec3 right;
+        RGBA color;
+    };
 
     std::vector<RoadVertex> roadVertices;
     roadVertices.reserve(n);
@@ -77,65 +74,71 @@ void RoutePreview::Setup()
     for (size_t i = 0; i < n; ++i)
     {
         glm::vec2 normal;
+
         if (i == 0)
-        {
-            normal = getPerpendicular(0, 1);
-        }
+            normal = getNormal(0, 1);
         else if (i == n - 1)
-        {
-            normal = getPerpendicular(n - 2, n - 1);
-        }
+            normal = getNormal(n - 2, n - 1);
         else
         {
-            glm::vec2 n1 = getPerpendicular(i - 1, i);
-            glm::vec2 n2 = getPerpendicular(i, i + 1);
-            normal = safeNormalize(n1 + n2);
+            glm::vec2 n1 = getNormal(i - 1, i);
+            glm::vec2 n2 = getNormal(i, i + 1);
+            glm::vec2 sum = n1 + n2;
+
+            normal = (glm::length(sum) < 1e-5f) ? n2 : safeNormalize(sum);
         }
 
         const auto& pt = routeData[i];
-        float t = static_cast<float>(pt.elevation);
-        glm::vec3 pos(
-            static_cast<float>(pt.x) - offsetX,
+
+        glm::vec3 pos(static_cast<float>(pt.x) - offsetX,
             static_cast<float>(pt.y) - offsetY,
-            t - averageElevation
-        );
+            static_cast<float>(pt.elevation) - averageElevation);
 
-        glm::vec3 left = pos + glm::vec3(normal * halfWidth, 0.0f);
-        glm::vec3 right = pos - glm::vec3(normal * halfWidth, 0.0f);
-        left.z = pos.z;
-        right.z = pos.z;
-
-        RGBA col = gradientToColor(pt.gradient, gradientScaler);
-        roadVertices.push_back({ left, right, col });
+        roadVertices.push_back({
+            pos + glm::vec3(normal * halfWidth, 0.0f),
+            pos - glm::vec3(normal * halfWidth, 0.0f),
+            gradientToColor(pt.gradient, gradientScaler)
+            });
     }
 
-    location.reserve(roadVertices.size() * 18);
-    color.reserve(roadVertices.size() * 24);
+    location.clear();
+    color.clear();
 
-    for (size_t i = 0; i < roadVertices.size() - 1; ++i)
+    location.reserve((n - 1) * 18);
+    color.reserve((n - 1) * 24);
+
+    auto appendTriangle = [&](glm::vec3 a, glm::vec3 b, glm::vec3 c,
+        RGBA ca, RGBA cb, RGBA cc)
+        {
+            glm::vec3 normal = glm::cross(b - a, c - a);
+
+            if (normal.z < 0.0f)
+            {
+                std::swap(b, c);
+                std::swap(cb, cc);
+            }
+
+            auto appendVertex = [&](const glm::vec3& p, const RGBA& col)
+                {
+                    location.insert(location.end(), { p.x, p.y, p.z });
+                    color.insert(color.end(), { col.r, col.g, col.b, col.a });
+                };
+
+            appendVertex(a, ca);
+            appendVertex(b, cb);
+            appendVertex(c, cc);
+        };
+
+    for (size_t i = 0; i < n - 1; ++i)
     {
         const auto& curr = roadVertices[i];
         const auto& next = roadVertices[i + 1];
 
-        // Triangle 1: curr.left -> next.left -> next.right
-        location.insert(location.end(), { curr.left.x, curr.left.y, curr.left.z });
-        color.insert(color.end(), { curr.color.r, curr.color.g, curr.color.b, curr.color.a });
+        appendTriangle(curr.left, next.left, next.right,
+            curr.color, next.color, next.color);
 
-        location.insert(location.end(), { next.left.x, next.left.y, next.left.z });
-        color.insert(color.end(), { next.color.r, next.color.g, next.color.b, next.color.a });
-
-        location.insert(location.end(), { next.right.x, next.right.y, next.right.z });
-        color.insert(color.end(), { next.color.r, next.color.g, next.color.b, next.color.a });
-
-        // Triangle 2: curr.left -> next.right -> curr.right
-        location.insert(location.end(), { curr.left.x, curr.left.y, curr.left.z });
-        color.insert(color.end(), { curr.color.r, curr.color.g, curr.color.b, curr.color.a });
-
-        location.insert(location.end(), { next.right.x, next.right.y, next.right.z });
-        color.insert(color.end(), { next.color.r, next.color.g, next.color.b, next.color.a });
-
-        location.insert(location.end(), { curr.right.x, curr.right.y, curr.right.z });
-        color.insert(color.end(), { curr.color.r, curr.color.g, curr.color.b, curr.color.a });
+        appendTriangle(curr.left, next.right, curr.right,
+            curr.color, next.color, curr.color);
     }
 
     glGenVertexArrays(1, vertex_array_id);
@@ -144,15 +147,19 @@ void RoutePreview::Setup()
     glGenBuffers(2, vertex_buffer);
 
     glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer[0]);
-    glBufferData(GL_ARRAY_BUFFER, location.size() * sizeof(GLfloat), location.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, location.size() * sizeof(GLfloat),
+        location.data(), GL_STATIC_DRAW);
+
     position_attribute = glGetAttribLocation(program_id, "vPosition");
-    glVertexAttribPointer(position_attribute, 3, GL_FLOAT, GL_FALSE, 0, (void*)nullptr);
+    glVertexAttribPointer(position_attribute, 3, GL_FLOAT, GL_FALSE, 0, nullptr);
     glEnableVertexAttribArray(position_attribute);
 
     glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer[1]);
-    glBufferData(GL_ARRAY_BUFFER, color.size() * sizeof(GLfloat), color.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, color.size() * sizeof(GLfloat),
+        color.data(), GL_STATIC_DRAW);
+
     color_attribute = glGetAttribLocation(program_id, "vColor");
-    glVertexAttribPointer(color_attribute, 4, GL_FLOAT, GL_FALSE, 0, (void*)nullptr);
+    glVertexAttribPointer(color_attribute, 4, GL_FLOAT, GL_FALSE, 0, nullptr);
     glEnableVertexAttribArray(color_attribute);
 
     model_view = glGetUniformLocation(program_id, "model_view");
@@ -167,14 +174,6 @@ void RoutePreview::UpdateModel(const glm::mat4& cam_view)
 
     auto mm = glm::translate(model_matrix, glm::vec3(_X, _Y, _Z));
 
-    auto shvec = glm::vec3(0.0f, 0.0f, 1.0f);
-    auto dir = glm::vec3(1.0f, 0.0f, 0.0f);
-    //auto dir = glm::vec3(-0.08f, 0.025f, 0.99f);
-    auto cross = glm::normalize(glm::cross(direction, shvec));
-    float theta = glm::acos(glm::dot(direction, shvec));
-
-    //mm = glm::rotate(mm, -theta, cross);
-    mm = glm::rotate(mm, -theta, glm::vec3(1,0,0));
     model_view_matrix = cam_view * mm;
 }
 

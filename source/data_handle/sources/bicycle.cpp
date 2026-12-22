@@ -8,6 +8,8 @@
 
 Bicycle::Bicycle(glm::vec4 color) : numberOfTriangles(0)
 {
+	//0.3f for map overview mode
+	//0.02 for first perspective
 	output_data d = CadParser::ParseToTriangleMesh(R"(D:\Files\GradientAscent\graphics\bicycle\bicycle.stl)", 
 													numberOfTriangles, 
 													0.3f);

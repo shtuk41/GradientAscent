@@ -58,6 +58,8 @@ public:
     void setOffsetY(const float& offset);
 
     void computeViewProjectionMatrices(float orthoLeft, float orthoRight, float orthoBottom, float orthoTop, float orthoNear, float orthoFar, glm::quat &orientation);
+
+    void computeViewProjectionMatrices(float orthoLeft, float orthoRight, float orthoBottom, float orthoTop, float orthoNear, float orthoFar, const glm::quat& orientation, float radius);
     void computeViewProjectionMatrices(float fovDegrees, float aspectRatio, float nearPlane, float farPlane, glm::quat& orientation);
     void computeViewProjectionMatrices(float fovDegrees, float aspectRatio, float nearPlane, float farPlane, const glm::vec3& position, const glm::vec3& target);
 };

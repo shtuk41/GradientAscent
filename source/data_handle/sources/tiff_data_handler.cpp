@@ -241,7 +241,7 @@ GEO_DATA_ERROR tiff_data_handler::getMiddleXY(float& xOffset, float& yOffset)
 	}
 
 	xOffset = static_cast<float>(midX);
-	yOffset = static_cast<float>(-midY);
+	yOffset = static_cast<float>(midY);
 
 	return GEO_DATA_ERROR::GEO_DATA_NO_ERROR;
 }

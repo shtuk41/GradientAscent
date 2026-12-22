@@ -100,8 +100,6 @@ public:
 			trackpoint tp = trackpoints.front();
 
 			float lastvalidElevation = std::numeric_limits<float>::quiet_NaN();;
-			//int line = 0;
-			//std::ofstream elevationFile("elevation.csv", std::ios::trunc);
 
 			int row_last = -9999, col_last = -9999;
 
@@ -133,13 +131,6 @@ public:
 					elevation = lastvalidElevation;
 				}
 
-				//std::string writeLine =  std::format("{},{},\n", line, elevation);
-				//elevationFile.write(writeLine.c_str(), writeLine.length());
-				//line += 1;
-
-				//float difference = t.elevation - elevation;
-
-				//std::cout << std::format("{}tiff elevation {}, difference is {} {}\n", GREEN, elevation, difference, RESET);
 				tiffHandler->putTreckPoint(t.lat, t.lon);
 
 				int row, col;
@@ -164,7 +155,7 @@ public:
 
 					std::int64_t total_seconds = sec_duration.count();
 
-					routeData.push_back({ int(x), -int(y), elevation, gradient, distance, total_seconds });
+					routeData.push_back({ int(x), int(y), elevation, gradient, distance, total_seconds });
 				}
 
 				tp = t;
