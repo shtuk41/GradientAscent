@@ -150,15 +150,11 @@ inline float calculateSignedArea(const std::vector<glm::vec2>& poly)
     return area * 0.5f;
 }
 
-inline std::vector<glm::vec3> triangulateEarClipping(
-    const std::vector<glm::vec3>& surface
-)
+inline std::vector<glm::vec3> triangulateEarClipping(const std::vector<glm::vec3>& surface)
 {
     std::vector<glm::vec3> triangles;
     if (surface.size() < 4)
-    {
         return triangles;
-    }
 
     std::vector<glm::vec2> poly;
     std::vector<glm::vec3> surf3D;
@@ -168,15 +164,11 @@ inline std::vector<glm::vec3> triangulateEarClipping(
     for (size_t i = 0; i < surface.size(); ++i)
     {
         if (i == surface.size() - 1 && surface[i] == surface[0])
-        {
             continue;
-        }
 
         glm::vec2 pt(surface[i].x, surface[i].y);
         if (!poly.empty() && poly.back() == pt)
-        {
             continue;
-        }
 
         poly.push_back(pt);
         surf3D.push_back(surface[i]);
@@ -186,13 +178,13 @@ inline std::vector<glm::vec3> triangulateEarClipping(
     {
         std::vector<glm::vec2> cleanPoly;
         std::vector<glm::vec3> cleanSurf3D;
-        size_t n = poly.size();
+        size_t count = poly.size();
 
-        for (size_t i = 0; i < n; ++i)
+        for (size_t i = 0; i < count; ++i)
         {
-            const glm::vec2& prev = poly[(i + n - 1) % n];
+            const glm::vec2& prev = poly[(i + count - 1) % count];
             const glm::vec2& curr = poly[i];
-            const glm::vec2& next = poly[(i + 1) % n];
+            const glm::vec2& next = poly[(i + 1) % count];
 
             if (std::abs(cross2D(prev, curr, next)) > 1e-5f)
             {
@@ -207,9 +199,7 @@ inline std::vector<glm::vec3> triangulateEarClipping(
 
     size_t n = poly.size();
     if (n < 3)
-    {
         return triangles;
-    }
 
     if (calculateSignedArea(poly) < 0.0f)
     {
@@ -221,12 +211,24 @@ inline std::vector<glm::vec3> triangulateEarClipping(
     std::iota(indices.begin(), indices.end(), 0);
 
     int safetyCounter = 0;
-    int maxIterations = n * n * 2;
-
+    int maxIterations = static_cast<int>(n * n * 2);
     size_t i = 0;
+
+    auto appendTriangle = [&](const glm::vec3& a, const glm::vec3& b, const glm::vec3& c)
+        {
+            if (cross2D(glm::vec2(a), glm::vec2(b), glm::vec2(c)) > 0.0f)
+            {
+                triangles.insert(triangles.end(), { a, b, c });
+            }
+            else
+            {
+                triangles.insert(triangles.end(), { a, c, b });
+            }
+        };
+
     while (indices.size() > 3 && safetyCounter < maxIterations)
     {
-        safetyCounter++;
+        ++safetyCounter;
         size_t count = indices.size();
 
         size_t i_prev = (i + count - 1) % count;
@@ -248,12 +250,12 @@ inline std::vector<glm::vec3> triangulateEarClipping(
         }
 
         bool hasInternalPoint = false;
+
         for (size_t j = 0; j < count; ++j)
         {
             if (j == i_prev || j == i_curr || j == i_next)
-            {
                 continue;
-            }
+
             if (isPointInTriangle(poly[indices[j]], A, B, C))
             {
                 hasInternalPoint = true;
@@ -267,30 +269,34 @@ inline std::vector<glm::vec3> triangulateEarClipping(
             continue;
         }
 
-        triangles.push_back(surf3D[idxA]);
-        triangles.push_back(surf3D[idxC]);
-        triangles.push_back(surf3D[idxB]);
+        appendTriangle(surf3D[idxA], surf3D[idxB], surf3D[idxC]);
+        //triangles.push_back(surf3D[idxA]);
+        //triangles.push_back(surf3D[idxB]);
+        //triangles.push_back(surf3D[idxC]);
 
         indices.erase(indices.begin() + i_curr);
-        i = i % indices.size();
+        i %= indices.size();
         safetyCounter = 0;
     }
 
     if (indices.size() == 3)
     {
-        triangles.push_back(surf3D[indices[0]]);
-        triangles.push_back(surf3D[indices[2]]);
-        triangles.push_back(surf3D[indices[1]]);
+        appendTriangle(surf3D[0], surf3D[1], surf3D[2]);
+        //triangles.push_back(surf3D[indices[0]]);
+        //triangles.push_back(surf3D[indices[1]]);
+        //triangles.push_back(surf3D[indices[2]]);
     }
 
     if (triangles.size() < (n - 2) * 3)
     {
         triangles.clear();
+
         for (size_t k = 1; k < surf3D.size() - 1; ++k)
         {
-            triangles.push_back(surf3D[0]);
-            triangles.push_back(surf3D[k + 1]);
-            triangles.push_back(surf3D[k]);
+            appendTriangle(surf3D[0], surf3D[k], surf3D[k + 1]);
+            //triangles.push_back(surf3D[0]);
+            //triangles.push_back(surf3D[k]);
+            //triangles.push_back(surf3D[k + 1]);
         }
     }
 

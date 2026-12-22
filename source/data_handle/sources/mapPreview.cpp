@@ -40,7 +40,6 @@ void MapPreview::Setup()
     program_id = LoadShaders("./shaders/axisPlane.vert", "./shaders/axisPlane.frag");
 #endif
 
-    float trackWidth = 50.0f;
     glm::vec3 current(0.0f, 0.0f, 0.0f);
     glm::vec3 prev(0.0f, 0.0f, 0.0f);
 
@@ -58,7 +57,7 @@ void MapPreview::Setup()
                                                     polygonNumber, 
                                                     pointIndex,
                                                     std::get<0>(coordinates) - offsetX,
-                                                    -std::get<1>(coordinates) - offsetY,
+                                                    std::get<1>(coordinates) - offsetY,
                                                     std::get<2>(coordinates)) - averageElevation;
 #endif
             }
@@ -98,11 +97,11 @@ void MapPreview::Setup()
                             polyIndex,
                             pointIndex,
                             std::get<0>(coordinates) - offsetX,
-                            -std::get<1>(coordinates) - offsetY,
+                            std::get<1>(coordinates) - offsetY,
                             std::get<2>(coordinates) - averageElevation);
 #endif
                         current = glm::vec3(std::get<0>(coordinates) - offsetX,
-                            -std::get<1>(coordinates) - offsetY,
+                            std::get<1>(coordinates) - offsetY,
                             std::get<2>(coordinates) * kHeightMultiplier - averageElevation);
 
                         if (pointIndex > 0)
@@ -134,7 +133,7 @@ void MapPreview::Setup()
                         if (pointIndex < poly.getNumberOfPoints() - 1)
                         {
                             current = glm::vec3(std::get<0>(coordinates) - offsetX,
-                                -std::get<1>(coordinates) - offsetY,
+                                std::get<1>(coordinates) - offsetY,
                                 (std::get<2>(coordinates) * kHeightMultiplier - averageElevation) + kDefinedHeight);
 
                             surface.push_back(current);
@@ -180,14 +179,14 @@ void MapPreview::Setup()
                             polyIndex,
                             pointIndex,
                             std::get<0>(coordinates) - offsetX,
-                            -std::get<1>(coordinates) - offsetY,
+                            std::get<1>(coordinates) - offsetY,
                             std::get<2>(coordinates) * kHeightMultiplier - averageElevation);
 #endif
 
                         if (pointIndex < poly.getNumberOfPoints() - 1)
                         {
                             current = glm::vec3(std::get<0>(coordinates) - offsetX,
-                                -std::get<1>(coordinates) - offsetY,
+                                std::get<1>(coordinates) - offsetY,
                                 (std::get<2>(coordinates) * kHeightMultiplier - averageElevation));
 
                             surface.push_back(current);
@@ -246,14 +245,6 @@ void MapPreview::UpdateModel(const glm::mat4& cam_view)
 
     auto mm = glm::translate(model_matrix, glm::vec3(_X, _Y, _Z));
 
-    auto shvec = glm::vec3(0.0f, 0.0f, 1.0f);
-    auto dir = glm::vec3(1.0f, 0.0f, 0.0f);
-    //auto dir = glm::vec3(-0.08f, 0.025f, 0.99f);
-    auto cross = glm::normalize(glm::cross(direction, shvec));
-    float theta = glm::acos(glm::dot(direction, shvec));
-
-    //mm = glm::rotate(mm, -theta, cross);
-    mm = glm::rotate(mm, -theta, glm::vec3(1, 0, 0));
     model_view_matrix = cam_view * mm;
 }
 
