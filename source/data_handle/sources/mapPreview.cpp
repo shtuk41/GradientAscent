@@ -15,10 +15,11 @@
 #include <mapPreview.h>
 #include <utilities.h>
 
-const float defined_height = 50.0f;
+const float kDefinedHeight = 20.0f;
+const float kHeightMultiplier = 1.0;
 
-MapPreview::MapPreview(map_container* container, float xOffset, float yOffset) 
-                    : mapContainer(container), offsetX(xOffset), offsetY(yOffset)
+MapPreview::MapPreview(map_container* container, float xOffset, float yOffset, float averageElevation) 
+                    : mapContainer(container), offsetX(xOffset), offsetY(yOffset), averageElevation(averageElevation)
 {
 
 }
@@ -39,7 +40,7 @@ void MapPreview::Setup()
     program_id = LoadShaders("./shaders/axisPlane.vert", "./shaders/axisPlane.frag");
 #endif
 
-    float trackWidth = 100.0f;
+    float trackWidth = 50.0f;
     glm::vec3 current(0.0f, 0.0f, 0.0f);
     glm::vec3 prev(0.0f, 0.0f, 0.0f);
 
@@ -58,7 +59,7 @@ void MapPreview::Setup()
                                                     pointIndex,
                                                     std::get<0>(coordinates) - offsetX,
                                                     -std::get<1>(coordinates) - offsetY,
-                                                    std::get<2>(coordinates));
+                                                    std::get<2>(coordinates)) - averageElevation;
 #endif
             }
 
@@ -98,19 +99,19 @@ void MapPreview::Setup()
                             pointIndex,
                             std::get<0>(coordinates) - offsetX,
                             -std::get<1>(coordinates) - offsetY,
-                            std::get<2>(coordinates));
+                            std::get<2>(coordinates) - averageElevation);
 #endif
                         current = glm::vec3(std::get<0>(coordinates) - offsetX,
                             -std::get<1>(coordinates) - offsetY,
-                            std::get<2>(coordinates) * 10);
+                            std::get<2>(coordinates) * kHeightMultiplier - averageElevation);
 
                         if (pointIndex > 0)
                         {
                             glm::vec3 h1 = prev;
-                            h1.z += defined_height;
+                            h1.z += kDefinedHeight;
 
                             glm::vec3 h2 = current;
-                            h2.z += defined_height;
+                            h2.z += kDefinedHeight;
 
                             location.push_back(prev);
                             location.push_back(current);
@@ -134,7 +135,7 @@ void MapPreview::Setup()
                         {
                             current = glm::vec3(std::get<0>(coordinates) - offsetX,
                                 -std::get<1>(coordinates) - offsetY,
-                                (std::get<2>(coordinates) * 10) + defined_height);
+                                (std::get<2>(coordinates) * kHeightMultiplier - averageElevation) + kDefinedHeight);
 
                             surface.push_back(current);
                         }
@@ -180,14 +181,14 @@ void MapPreview::Setup()
                             pointIndex,
                             std::get<0>(coordinates) - offsetX,
                             -std::get<1>(coordinates) - offsetY,
-                            std::get<2>(coordinates));
+                            std::get<2>(coordinates) * kHeightMultiplier - averageElevation);
 #endif
 
                         if (pointIndex < poly.getNumberOfPoints() - 1)
                         {
                             current = glm::vec3(std::get<0>(coordinates) - offsetX,
                                 -std::get<1>(coordinates) - offsetY,
-                                (std::get<2>(coordinates) * 10));
+                                (std::get<2>(coordinates) * kHeightMultiplier - averageElevation));
 
                             surface.push_back(current);
                         }

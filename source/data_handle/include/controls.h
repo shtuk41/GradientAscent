@@ -18,6 +18,8 @@ public:
 	static double previous_xpos;
 	static double previous_ypos;
 	static bool rotateEnable;
+	static bool rotateEnableOnlyX;
+	static bool rotateEnableOnlyY;
 	static bool moveback;
 	static bool moveforward;
 	static bool key_w;
@@ -53,6 +55,27 @@ public:
 				previous_xpos = xpos;
 				previous_ypos = ypos;
 			}
+			else if (rotateEnableOnlyX)
+			{
+				double delta_y = ypos - previous_ypos;
+				float sensitivity = 0.005f;
+
+				float angleX = (float)(delta_y * sensitivity); // Pitch
+
+				// 1. Extract BOTH local axes from the current orientation matrix
+				glm::mat4 rotMat = glm::mat4_cast(context->orientation);
+				glm::vec3 localRight = glm::vec3(rotMat[0]); // Local X axis
+
+				// 2. Create incremental rotations around the camera's actual local axes
+				glm::quat pitchRot = glm::angleAxis(angleX, localRight);
+
+				// 3. Apply local rotations 
+				context->orientation = pitchRot * context->orientation;
+				context->orientation = glm::normalize(context->orientation);
+
+				previous_xpos = previous_xpos;
+				previous_ypos = ypos;
+			}
 		}
 	}
 
@@ -65,11 +88,13 @@ public:
 				if (action == GLFW_PRESS)
 				{
 					glfwGetCursorPos(window, &previous_xpos, &previous_ypos);
-					rotateEnable = true;
+					//rotateEnable = true;
+					rotateEnableOnlyX = true;
 				}
 				else if (action == GLFW_RELEASE)
 				{
-					rotateEnable = false;
+					//rotateEnable = false;
+					rotateEnableOnlyX = false;
 				}
 			}
 		}
@@ -148,6 +173,8 @@ public:
 };
 
 bool Controls::rotateEnable = false;
+bool Controls::rotateEnableOnlyX = false;
+bool Controls::rotateEnableOnlyY = false;
 double Controls::previous_xpos = 0.0f;
 double Controls::previous_ypos = 0.0f;
 bool Controls::moveback = false;

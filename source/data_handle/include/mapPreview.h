@@ -22,10 +22,11 @@ private:
     std::vector<glm::vec4> color;
     map_container* mapContainer;
     float offsetX, offsetY;
+    float averageElevation;
 
 public:
 
-    MapPreview(map_container* container, float xOffset, float yOffset);
+    MapPreview(map_container* container, float xOffset, float yOffset, float averageElevation);
     ~MapPreview();
 
     void SetProjection(glm::mat4 p);

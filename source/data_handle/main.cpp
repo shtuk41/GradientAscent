@@ -28,6 +28,10 @@
 #include <bicycle.h>
 #include <route_container.h>
 
+const float kCONTROL_WINDOW_SIZE = 400.0f;
+const int kWINDOW_WIDTH = 1920;
+const int kWINDOW_HEIGHT = 1080;
+
 
 std::unique_ptr<Context> context;
 
@@ -56,10 +60,10 @@ int main()
 	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)");
 
 
-	std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
-													{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)")}};
 	//std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
-	//												{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Victoria.gpx)")}};
+	//												{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)")}};
+	std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
+													{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Victoria.gpx)")}};
 
 	if (multi_route.size() > 2)
 	{
@@ -68,7 +72,6 @@ int main()
 	}
 
 	route_container routes(multi_route);
-
 	map_container mapContainer;
 
 	float xOffset = 0.0f;
@@ -76,7 +79,6 @@ int main()
 
 	try
 	{
-		
 		std::cout << "Started loading osm.pdf file: " << testosmpdfpath.string() << std::endl;
 
 		std::string tifElevationFilename = "common.tif";
@@ -117,6 +119,7 @@ int main()
 
 	float minimumGradient = routes.getMinRouteGradient();
 	float maximumGradient = routes.getMaxRouteGradient();
+	float averageElevation = routes.getAverageElevation();
 
 	glfwSetErrorCallback(glfw_error_callback);
 
@@ -127,10 +130,7 @@ int main()
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
 
-	int window_width = 1024;
-	int window_height = 768;
-
-	Window window(window_width, window_height, Controls::key_callback, Controls::mouse_callback, Controls::mouse_button_callback, Controls::scroll_callback);
+	Window window(kWINDOW_WIDTH, kWINDOW_HEIGHT, Controls::key_callback, Controls::mouse_callback, Controls::mouse_button_callback, Controls::scroll_callback);
 
 	std::cout << "Window Width: " << window.GetWidth() << '\n';
 	std::cout << "Window Height: " << window.GetHeight() << '\n';
@@ -153,41 +153,37 @@ int main()
 
 	Camera cameraBike1(window.GetHandler(), 3.0);
 
-
-
 	Axes3d axes3d(1.2, 1.2, -1.2);
 	axes3d.Setup();
 
-	Bicycle bicycle1(glm::vec4(1.0f,0.0f,0.0f,1.0f));
+	Bicycle bicycle1(glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
 	bicycle1.Setup();
 
-	Bicycle bicycle2(glm::vec4(0.0f,1.0f,1.0f,1.0f));
+	Bicycle bicycle2(glm::vec4(1.0f, 0.0f, 1.0f, 1.0f));
 	bicycle2.Setup();
 
-	std::unique_ptr<RoutePreview> routePreview1 = std::make_unique<RoutePreview>(routes["ride1"], maximumGradient, xOffset, yOffset);
+	std::unique_ptr<RoutePreview> routePreview1 = std::make_unique<RoutePreview>(routes["ride1"], maximumGradient, xOffset, yOffset, averageElevation);
 	routePreview1->Setup();
 
-	std::unique_ptr<MapPreview> mapPreview1 = std::make_unique<MapPreview>(&mapContainer, xOffset, yOffset);
+	std::unique_ptr<MapPreview> mapPreview1 = std::make_unique<MapPreview>(&mapContainer, xOffset, yOffset, averageElevation);
 	mapPreview1->Setup();
 
-	std::unique_ptr<RoutePreview> routePreview2 = std::make_unique<RoutePreview>(routes["ride2"], maximumGradient, xOffset, yOffset);
+	std::unique_ptr<RoutePreview> routePreview2 = std::make_unique<RoutePreview>(routes["ride2"], maximumGradient, xOffset, yOffset, averageElevation);
 	routePreview2->Setup();
 
-	std::unique_ptr<MapPreview> mapPreview = std::make_unique<MapPreview>(&mapContainer, xOffset, yOffset);
+	std::unique_ptr<MapPreview> mapPreview = std::make_unique<MapPreview>(&mapContainer, xOffset, yOffset, averageElevation);
 	mapPreview->Setup();
 
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
-	ImGuiIO const& io = ImGui::GetIO(); (void)io;
-
+	ImGuiIO const& io = ImGui::GetIO(); 
 	ImGui::StyleColorsDark();
-
 	ImGui_ImplGlfw_InitForOpenGL(window.GetHandler(), true);
 	ImGui_ImplOpenGL3_Init(glsl_version);
 
 	auto backgroundColor = ImVec4(23.0f/255.0f, 20.0f/255.0f, 20.0f/255.0f, 1.0f);
 
-	glDisable(GL_DEPTH_TEST);
+	glEnable(GL_DEPTH_TEST);
 
 	float gradientScaleMax = maximumGradient;
 
@@ -208,7 +204,14 @@ int main()
 
 		{
 			static bool useGlobalCamera = true;
-			ImGui::Begin("ControlWindow");
+			const ImGuiViewport* viewport = ImGui::GetMainViewport();
+			ImVec2 window_size(kCONTROL_WINDOW_SIZE, kWINDOW_HEIGHT);
+			ImVec2 window_pos(viewport->WorkPos.x, viewport->WorkPos.y);
+			ImVec2 pivot(0.0f, 0.0f);
+			ImGui::SetNextWindowPos(window_pos, ImGuiCond_Always, pivot);
+			ImGui::SetNextWindowSize(window_size, ImGuiCond_Always);
+			ImGuiWindowFlags imguiflags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
+			ImGui::Begin("Gradient Ascent", nullptr, imguiflags);
 
 			ImGui::ColorEdit3("clear color", (float*)&backgroundColor);
 			ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
@@ -224,9 +227,9 @@ int main()
 			ImGui::SameLine();
 			if (ImGui::Button("recalc"))
 			{
-				routePreview1 = std::make_unique<RoutePreview>(routes["ride1"], gradientScaleMax, xOffset, yOffset);
+				routePreview1 = std::make_unique<RoutePreview>(routes["ride1"], gradientScaleMax, xOffset, yOffset, averageElevation);
 				routePreview1->Setup();
-				routePreview2 = std::make_unique<RoutePreview>(routes["ride2"], gradientScaleMax, xOffset, yOffset);
+				routePreview2 = std::make_unique<RoutePreview>(routes["ride2"], gradientScaleMax, xOffset, yOffset, averageElevation);
 				routePreview2->Setup();
 			}
 			ImGui::Separator();
@@ -265,7 +268,7 @@ int main()
 
 		int display_w, display_h;
 		glfwGetFramebufferSize(window.GetHandler(), &display_w, &display_h);
-		glViewport(0, 0, display_w, display_h);
+		glViewport(kCONTROL_WINDOW_SIZE, 0, display_w - kCONTROL_WINDOW_SIZE, display_h);
 		glClearColor(backgroundColor.x * backgroundColor.w, backgroundColor.y * backgroundColor.w, backgroundColor.z * backgroundColor.w, backgroundColor.w);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -293,11 +296,11 @@ int main()
 		//bike 1
 		x_1 = (point1.x) - routePreview1->getOffsetX();
 		y_1 = -(point1.y - routePreview1->getOffsetY());
-		z_1 = -point1.elevation;
+		z_1 = -point1.elevation + routePreview1->getAverageElevation();
 
 		x1_1 = (nextPoint1.x) - routePreview1->getOffsetX();
 		y1_1 = -(nextPoint1.y - routePreview1->getOffsetY());
-		z1_1 = -(nextPoint1.elevation);
+		z1_1 = -(nextPoint1.elevation) + routePreview1->getAverageElevation();
 
 		if (context->camType == CameraTypes::GLOBAL)
 		{
@@ -373,10 +376,8 @@ int main()
 		axes3d.SetProjection(projection_matrix);
 		axes3d.Draw();
 
-		//glDisable(GL_DEPTH_TEST); // optional: try disabling depth for translucent volume
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		glDisable(GL_DEPTH_TEST);
 
 		glUseProgram(mapPreview->GetProgramId());
 		mapPreview->UpdateModel(view_matrix);
@@ -425,11 +426,11 @@ int main()
 
 		x_2 = (point2.x) - routePreview2->getOffsetX();
 		y_2 = -(point2.y - routePreview2->getOffsetY());
-		z_2 = -point2.elevation;
+		z_2 = -point2.elevation + routePreview2->getAverageElevation();;
 
 		x1_2 = (nextPoint2.x) - routePreview2->getOffsetX();
 		y1_2 = -(nextPoint2.y - routePreview2->getOffsetY());
-		z1_2 = -(nextPoint2.elevation);
+		z1_2 = -(nextPoint2.elevation) + routePreview2->getAverageElevation();
 
 		glm::vec3 bicycle2Pos(x_2, y_2, z_2);
 		glm::vec3 bicycle2PosNext(x1_2, y1_2, z1_2);

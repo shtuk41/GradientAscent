@@ -14,11 +14,12 @@ struct RoadVertex
     RGBA color;
 };
 
-RoutePreview::RoutePreview(std::vector<route_point>& rt, float useGradientScaler, float xOffset, float yOffset) :
+RoutePreview::RoutePreview(std::vector<route_point>& rt, float useGradientScaler, float xOffset, float yOffset, float averageElevation) :
                         routeData(rt),
                         gradientScaler(useGradientScaler),
                         offsetX(xOffset),
-                        offsetY(yOffset)
+                        offsetY(yOffset),
+                        averageElevation(averageElevation)
 {
 }
 
@@ -96,7 +97,7 @@ void RoutePreview::Setup()
         glm::vec3 pos(
             static_cast<float>(pt.x) - offsetX,
             static_cast<float>(pt.y) - offsetY,
-            t
+            t - averageElevation
         );
 
         glm::vec3 left = pos + glm::vec3(normal * halfWidth, 0.0f);

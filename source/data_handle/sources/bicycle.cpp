@@ -10,7 +10,7 @@ Bicycle::Bicycle(glm::vec4 color) : numberOfTriangles(0)
 {
 	output_data d = CadParser::ParseToTriangleMesh(R"(D:\Files\GradientAscent\graphics\bicycle\bicycle.stl)", 
 													numberOfTriangles, 
-													0.02f);
+													0.3f);
 
 	v4Vertices = d.output;
 	v3Normal = d.normal;

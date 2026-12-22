@@ -164,7 +164,7 @@ public:
 
 					std::int64_t total_seconds = sec_duration.count();
 
-					routeData.push_back({ int(x), -int(y), elevation * 10, gradient, distance, total_seconds });
+					routeData.push_back({ int(x), -int(y), elevation, gradient, distance, total_seconds });
 				}
 
 				tp = t;
@@ -279,6 +279,26 @@ public:
 		float mean = total_sum / number_elements;
 
 		return mean;
+	}
+
+	float getAverageElevation() const
+	{
+		double totalSum = 0.0;
+		size_t totalPoints = 0;
+
+		for (const auto& [id, points] : routeDataList)
+		{
+			totalSum += std::accumulate(points.begin(), points.end(), 0.0,
+				[](double acc, const route_point& item) 
+				{
+					return acc + item.elevation;
+				});
+
+			totalPoints += points.size();
+		}
+
+		float average = (totalPoints > 0) ? static_cast<float>(totalSum / totalPoints) : 0.0f;
+		return average;
 	}
 
 	std::vector<route_point>& operator[](std::string name)
