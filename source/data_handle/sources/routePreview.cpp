@@ -40,7 +40,7 @@ void RoutePreview::Setup()
      program_id = LoadShaders("./shaders/axisPlane.vert", "./shaders/axisPlane.frag"); 
 #endif
 
-    float trackWidth = 100.0f;
+    float trackWidth = 50.0f;
 
     //float maxGradient = getMaxRouteGradient(routeData);
     size_t n = routeData.size();

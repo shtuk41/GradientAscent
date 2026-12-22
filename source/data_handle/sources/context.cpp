@@ -25,8 +25,8 @@ Context::Context(GLFWwindow* window) : startSavingAll(false)
 	orthoRight = 10000;
 	orthoBottom = -10000;
 	orthoTop = 10000;
-	orthoNear = -10000;
-	orthoFar = 30000;
+	orthoNear = 20000;
+	orthoFar = -20000;
 	camType = CameraTypes::GLOBAL;
 }
 

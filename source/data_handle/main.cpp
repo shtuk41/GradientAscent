@@ -60,10 +60,10 @@ int main()
 	//fs::path testgpxpath(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)");
 
 
-	//std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
-	//												{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)")}};
 	std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
-													{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Victoria.gpx)")}};
+													{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)")}};
+	//std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
+	//												{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Victoria.gpx)")}};
 
 	if (multi_route.size() > 2)
 	{
@@ -183,8 +183,6 @@ int main()
 
 	auto backgroundColor = ImVec4(23.0f/255.0f, 20.0f/255.0f, 20.0f/255.0f, 1.0f);
 
-	glEnable(GL_DEPTH_TEST);
-
 	float gradientScaleMax = maximumGradient;
 
 	float animationSpeed = 0.1;
@@ -195,7 +193,6 @@ int main()
 
 	while (!glfwWindowShouldClose(window.GetHandler()))
 	{
-		glFrontFace(GL_CW);
 		glfwPollEvents();
 
 		ImGui_ImplOpenGL3_NewFrame();
@@ -272,7 +269,9 @@ int main()
 		glClearColor(backgroundColor.x * backgroundColor.w, backgroundColor.y * backgroundColor.w, backgroundColor.z * backgroundColor.w, backgroundColor.w);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+		glEnable(GL_DEPTH_TEST);
+		//glEnable(GL_CULL_FACE);
+		glFrontFace(GL_CCW);
 
 		auto point1 = routes["ride1"][0];
 		auto nextPoint1 = routes["ride1"][10];
@@ -394,9 +393,6 @@ int main()
 		routePreview2->SetProjection(projection_matrix);
 		routePreview2->Draw();
 
-		glUseProgram(bicycle1.GetProgramId());
-		glUseProgram(bicycle2.GetProgramId());
-
 		auto point2 = routes["ride2"][0];
 		auto nextPoint2 = routes["ride2"][10];
 
@@ -405,6 +401,7 @@ int main()
 		
 		glm::vec3 bicycle1Pos(x_1, y_1, z_1);
 		glm::vec3 bicycle1PosNext(x1_1, y1_1, z1_1);
+		glUseProgram(bicycle1.GetProgramId());
 		bicycle1.UpdateModel(view_matrix, bicycle1Pos, bicycle1PosNext);
 		bicycle1.SetProjection(projection_matrix);
 		bicycle1.Draw();
@@ -434,9 +431,14 @@ int main()
 
 		glm::vec3 bicycle2Pos(x_2, y_2, z_2);
 		glm::vec3 bicycle2PosNext(x1_2, y1_2, z1_2);
+
+		glUseProgram(bicycle2.GetProgramId());
 		bicycle2.UpdateModel(view_matrix, bicycle2Pos, bicycle2PosNext);
 		bicycle2.SetProjection(projection_matrix);
 		bicycle2.Draw();
+
+		glViewport(0, 0, display_w, display_h);
+		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
 		glfwSwapBuffers(window.GetHandler());
 	}
