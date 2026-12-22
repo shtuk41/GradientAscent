@@ -18,7 +18,7 @@ smooth out vec4 theColor;
 
 void main()
 {
-	vec4 vNormal = vec4(-vNormal,0);
+	vec4 vNormal = vec4(vNormal,0);
 	vec4 veyepos = model_view * vPosition;
 	SpecularColor		=	vec4(1,1,1,1);
 	SpecularExponent	=	2;

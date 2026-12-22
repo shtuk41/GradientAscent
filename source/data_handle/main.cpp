@@ -305,11 +305,11 @@ int main()
 
 		float x_1, y_1, z_1, x1_1, y1_1, z1_1;
 
-		x_1 = (point1.x) - routePreview1->getOffsetX();
+		x_1 = point1.x - routePreview1->getOffsetX();
 		y_1 = point1.y - routePreview1->getOffsetY();
 		z_1 = point1.elevation - routePreview1->getAverageElevation();
 
-		x1_1 = (nextPoint1.x) - routePreview1->getOffsetX();
+		x1_1 = nextPoint1.x - routePreview1->getOffsetX();
 		y1_1 = nextPoint1.y - routePreview1->getOffsetY();
 		z1_1 = nextPoint1.elevation - routePreview1->getAverageElevation();
 
@@ -374,11 +374,11 @@ int main()
 		}
 		else if (context->camType == CameraTypes::BIKE1)
 		{
-			glm::vec p1 = glm::vec3(x_1, y_1, z_1 + 25);
-			glm::vec pNext = glm::vec3(x1_1, y1_1, z1_1 + 10);
+			glm::vec p1 = glm::vec3(x_1, y_1, z_1 + 35);
+			glm::vec pNext = glm::vec3(x1_1, y1_1, z1_1 + 15);
 
 			cameraBike1.setPosition(p1);
-			cameraBike1.computeViewProjectionMatrices(45.0f, ((1920.0f - 400.0f) / 1080.0f), -1000.0f, 0.0f, p1, pNext);
+			cameraBike1.computeViewProjectionMatrices(45.0f, 4.0f/3.0f, 0.1f, 1000.0f, p1, pNext);
 		}
 		else if (context->camType == CameraTypes::BIKE2)
 		{
@@ -441,18 +441,44 @@ int main()
 		routePreview2->SetProjection(projection_matrix);
 		routePreview2->Draw();
 
-		glm::vec3 bicycle1Pos(x_1, y_1, z_1 - 100);
-		glm::vec3 bicycle1PosNext(x1_1, y1_1, z1_1 - 100);
-		glUseProgram(bicycle1.GetProgramId());
-		bicycle1.UpdateModel(view_matrix, bicycle1Pos, bicycle1PosNext);
-		bicycle1.SetProjection(projection_matrix);
+
+		if (context->camType == CameraTypes::GLOBAL)
+		{
+			glm::vec3 bicycle1Pos(x_1, y_1, z_1 -100);
+			glm::vec3 bicycle1PosNext(x1_1, y1_1, z1_1 -100);
+			glUseProgram(bicycle1.GetProgramId());
+			bicycle1.UpdateModel(view_matrix, bicycle1Pos, bicycle1PosNext, 0.3, true);
+			bicycle1.SetProjection(projection_matrix);
+		}
+		else
+		{
+			glm::vec3 bicycle1Pos(x_1, y_1, z_1 + 8);
+			glm::vec3 bicycle1PosNext(x1_1, y1_1, z1_1  + 8);
+			glUseProgram(bicycle1.GetProgramId());
+			bicycle1.UpdateModel(view_matrix, bicycle1Pos, bicycle1PosNext, 0.02, false);
+			bicycle1.SetProjection(projection_matrix);
+		}
+
 		bicycle1.Draw();
+
+		if (context->camType == CameraTypes::GLOBAL)
+		{
+			glm::vec3 bicycle2Pos(x_2, y_2, z_2 - 100);
+			glm::vec3 bicycle2PosNext(x1_2, y1_2, z1_2 - 100);
+			glUseProgram(bicycle2.GetProgramId());
+			bicycle2.UpdateModel(view_matrix, bicycle2Pos, bicycle2PosNext, 0.3, true);
+			bicycle2.SetProjection(projection_matrix);
+		}
+		else
+		{
+			glm::vec3 bicycle2Pos(x_2, y_2, z_2 + 8);
+			glm::vec3 bicycle2PosNext(x1_2, y1_2, z1_2 + 8);
+			glUseProgram(bicycle2.GetProgramId());
+			bicycle2.UpdateModel(view_matrix, bicycle2Pos, bicycle2PosNext, 0.02, false);
+			bicycle2.SetProjection(projection_matrix);
+		}
 		
-		glm::vec3 bicycle2Pos(x_2, y_2, z_2 - 100);
-		glm::vec3 bicycle2PosNext(x1_2, y1_2, z1_2 + 100);
-		glUseProgram(bicycle2.GetProgramId());
-		bicycle2.UpdateModel(view_matrix, bicycle2Pos, bicycle2PosNext);
-		bicycle2.SetProjection(projection_matrix);
+		
 		bicycle2.Draw();
 
 		glViewport(0, 0, display_w, display_h);
