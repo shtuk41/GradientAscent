@@ -130,7 +130,13 @@ int main()
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
 
-	Window window(kWINDOW_WIDTH, kWINDOW_HEIGHT, Controls::key_callback, Controls::mouse_callback, Controls::mouse_button_callback, Controls::scroll_callback);
+	Window window(kWINDOW_WIDTH, 
+					kWINDOW_HEIGHT, 
+					Controls::key_callback, 
+					Controls::mouse_callback, 
+					Controls::mouse_button_callback, 
+					Controls::scroll_callback,
+					std::string(R"(..\..\..\graphics\icon\icon.png)"));
 
 	std::cout << "Window Width: " << window.GetWidth() << '\n';
 	std::cout << "Window Height: " << window.GetHeight() << '\n';

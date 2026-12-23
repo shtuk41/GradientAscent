@@ -33,6 +33,10 @@ set(IMGUI_HEADERS
     "${CMAKE_SOURCE_DIR}/ThirdParty/imgui/imconfig.h"
 )
 
+set(STB_HEADERS
+    "${CMAKE_SOURCE_DIR}/ThirdParty/stb/include/stb_image.h"
+)
+
 set (MY_SOURCES
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/axes3d.cpp"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/axisPlane.cpp"
@@ -75,6 +79,7 @@ set(MY_HEADERS
 	"${CMAKE_SOURCE_DIR}/include/utilities.h"
 )
 
+source_group("Header Files\\stb" FILES ${STB_HEADERS})
 source_group("Source Files\\imgui" FILES ${IMGUI_SOURCES})
 source_group("Header Files\\imgui" FILES ${IMGUI_HEADERS})
 source_group("Source Files\\cadrw" FILES ${CADRW_SOURCES})
@@ -88,6 +93,7 @@ add_executable(GradientAscent
 	${MY_SHADERS}
 	${CADRW_SOURCES}
 	${CADRW_HEADERS}
+	${STB_HEADERS}
 )
 
 target_sources(GradientAscent PRIVATE 
@@ -95,6 +101,7 @@ target_sources(GradientAscent PRIVATE
     ${IMGUI_HEADERS}
 	${CADRW_SOURCES}
 	${CADRW_HEADERS}
+	${STB_HEADERS}
 	${MY_SOURCES} 
     ${MY_HEADERS}
 	${RAPIDXML_INCLUDE_DIRS}
@@ -107,6 +114,7 @@ target_include_directories(GradientAscent PRIVATE
 	"${CMAKE_SOURCE_DIR}/source/data_handle/include"
 	"${CMAKE_SOURCE_DIR}/ThirdParty/imgui"
 	"${CMAKE_SOURCE_DIR}/ThirdParty/imgui/backends"
+	"${CMAKE_SOURCE_DIR}/ThirdParty/stb/include"
 	${RAPIDXML_INCLUDE_DIRS}
 )
 

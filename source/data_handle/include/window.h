@@ -16,6 +16,8 @@
 
 #include <exceptions.h>
 
+#include <stb_image.h>
+
 class Window
 {
 private:
@@ -29,7 +31,8 @@ public:
             void (*key_handle)(GLFWwindow *window, int key, int scancode, int action, int mods),
             void (*mouse_handle)(GLFWwindow *window, double xpos, double ypos),
             void (*mouse_button_handle)(GLFWwindow* window, int button, int action, int mods),
-            void (*scroll_handle)(GLFWwindow* window, double xoffset, double yoffset)) : width(w), height(h) 
+            void (*scroll_handle)(GLFWwindow* window, double xoffset, double yoffset),
+            std::string icon_image_path) : width(w), height(h) 
     {
         if (!glfwInit())
         {
@@ -61,6 +64,24 @@ public:
 
             throw WindowCreateException();
         }
+
+        int width = 0;
+        int height = 0;
+        int channels = 0;
+        unsigned char* pixels = stbi_load(icon_image_path.c_str(), &width, &height, &channels, 4);
+
+        if (!pixels) {
+            std::cerr << "Failed to load icon PNG: " << icon_image_path << "\n";
+        }
+
+        GLFWimage image{};
+        image.width = width;
+        image.height = height;
+        image.pixels = pixels;
+
+        glfwSetWindowIcon(g_window, 1, &image);
+        stbi_image_free(pixels);
+
         
         glfwMakeContextCurrent(g_window);
         glfwSwapInterval(1);
