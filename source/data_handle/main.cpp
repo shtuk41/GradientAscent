@@ -64,7 +64,7 @@ int main()
 	//												{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Ride_2.gpx)")}};
 	//std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
 	//												{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Victoria.gpx)")}};
-	std::map<std::string, fs::path> multi_route = { { std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)") } };
+	std::map<std::string, fs::path> multi_route = { { std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Walk_12242026.gpx)") } };
 
 	if (multi_route.size() > 2)
 	{

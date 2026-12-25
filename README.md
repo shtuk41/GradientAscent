@@ -28,6 +28,10 @@ A simulator for riding real-world geospatial terrain on a smart bike trainer..
 
 ![Another 3d Render](README/victoria.png)
 
+![Walk 12242026 ](README/walk12242026.png)
+
+![Walk 12242026 first perspective](README/walk12242026_fp.png)
+
 <!--## Features
 
 - **Geospatial Processing**: Parsed high-resolution TIFF elevation maps using the [GDAL Library](https://gdal.org/).
