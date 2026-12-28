@@ -15,7 +15,6 @@ namespace BleConsole;
 internal class Program
 {
     static DeviceInformation? device = null;
-    public static string HEART_RATE_SERVICE_ID = "180d";
     public static string FITNESS_MACHINE_SERVICE = "1826";
     private static async Task Main(string[] args)
     {

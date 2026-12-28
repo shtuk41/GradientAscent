@@ -1,5 +1,11 @@
 <Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
   <Project Path="BleBridge.Test/BleBridge.Test.csproj" />
   <Project Path="BleBridge/BleBridge.csproj" />
+  <Project Path="BleExportsTestDriver/BleExportsTestDriver.vcxproj" Id="25648dfd-1649-4cc9-9993-0d4bf7f251a1" />
   <Project Path="FitnessDevicePlayer/FitnessDevicePlayer.csproj" Id="7b73ff1b-50c5-4c4b-a5a6-db666cd6ceab" />
 </Solution>
