@@ -27,6 +27,7 @@
 #include <window.h>
 #include <bicycle.h>
 #include <route_container.h>
+#include <bleBridge.h>
 
 const float kCONTROL_WINDOW_SIZE = 400.0f;
 const int kWINDOW_WIDTH = 1920;

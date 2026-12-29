@@ -40,6 +40,7 @@ set(STB_HEADERS
 set (MY_SOURCES
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/axes3d.cpp"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/axisPlane.cpp"
+	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/bleBridge.cpp"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/camera.cpp"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/context.cpp"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/sources/optionsreader.cpp"
@@ -57,8 +58,9 @@ set (MY_SOURCES
 )
 
 set(MY_HEADERS
-    "${CMAKE_SOURCE_DIR}/source/data_handle/include/axes3d.h"
+	"${CMAKE_SOURCE_DIR}/source/data_handle/include/axes3d.h"
     "${CMAKE_SOURCE_DIR}/source/data_handle/include/axisPlane.h"
+	"${CMAKE_SOURCE_DIR}/source/data_handle/include/bleBridge.h"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/include/routePreview.h"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/include/mapContainer.h"
 	"${CMAKE_SOURCE_DIR}/source/data_handle/include/mapPreview.h"
@@ -120,6 +122,7 @@ target_include_directories(GradientAscent PRIVATE
 
 # Link the imported target
 target_link_libraries(GradientAscent PRIVATE 
+	windowsapp
     GDAL::GDAL
     CURL::libcurl
 )
