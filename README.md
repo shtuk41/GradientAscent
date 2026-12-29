@@ -62,6 +62,12 @@ cmake ..
 cmake --build .
 ```
 
+### Publishing
+
+dotnet publish BleBridge\BleBridge.csproj -r win-x64 -c Debug
+
+dotnet publish BleBridge\BleBridge.csproj -r win-x64 -c Release
+
 ### Usage
 The engine duplicates your target terrain file, inserts a `_copy` flag to protect original data, and burns tracking points efficiently:
 
@@ -73,3 +79,5 @@ GDALDataset* poDataset = (GDALDataset*)GDALDataset::Open(geoFilePath, GDAL_OF_UP
 
 ---
 *Developed as an implementation for smart trainer integration and geospatial coordinate calculations.*-->
+
+

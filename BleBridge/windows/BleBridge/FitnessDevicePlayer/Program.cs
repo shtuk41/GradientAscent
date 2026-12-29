@@ -34,8 +34,7 @@ internal class Program
 
         deviceWatcher.Start();
 
-
-        
+              
 
         while (true)
         {
@@ -45,8 +44,6 @@ internal class Program
             }
             else
             {
-                Console.WriteLine("Press any key to pair with Wahoo KICKR");
-                Console.ReadKey();
                 BluetoothLEDevice bluetoothLeDevice = await BluetoothLEDevice.FromIdAsync(device.Id);
                 Console.WriteLine("Attempting to pair with device");
                 GattDeviceServicesResult result = await bluetoothLeDevice.GetGattServicesAsync();
