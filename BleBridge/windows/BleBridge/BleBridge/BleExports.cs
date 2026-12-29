@@ -36,7 +36,6 @@ namespace BleBridge
         #region fields
         static DeviceInformation? deviceInformation = null;
         static string? deviceName = "Wahoo KICKR 8E4F";
-
         static BluetoothLEDevice? bluetoothLeDevice = null;
 
         #endregion
