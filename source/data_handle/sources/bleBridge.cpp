@@ -39,19 +39,31 @@ struct BleBridge::Impl
 	std::atomic<short> resistance{ 0 };
 };
 
-BleBridge::BleBridge() : m_impl(std::make_unique<Impl>()) 
+BleBridge::BleBridge(bool simMode) : m_impl(std::make_unique<Impl>()) , simulationMode(simMode)
 {
-	winrt::init_apartment();
+	if (!simulationMode)
+	{
+		winrt::init_apartment();
+	}
 }
 
 BleBridge::~BleBridge() 
 {
-	Disconnect();
+	if (!simulationMode)
+	{
+		Disconnect();
+	}
 }
 
 bool BleBridge::Connect(std::string devName)
 {
 	std::cout << "Connecting...\n";
+
+	if (simulationMode)
+	{
+		std::cout << "Running in simulation mode\n";
+		return true;
+	}
 
 	winrt::hstring deviceName;
 
@@ -320,7 +332,7 @@ bool BleBridge::Connect(std::string devName)
 
 void BleBridge::Disconnect()
 {
-	if (!m_impl)
+	if (!m_impl || simulationMode)
 		return;
 
 	if (m_impl->bikeData)
@@ -387,6 +399,15 @@ bool BleBridge::SetResistanceLevel(int16_t levelTenthPercent)
 	return status == winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCommunicationStatus::Success;
 }
 
+void BleBridge::SetSimulatedSpeed(float simSpeedKmh)
+{
+	m_impl->speedKmh = simSpeedKmh;
+
+	m_impl->powerWatts = simSpeedKmh / 100.0f * 1000;
+	m_impl->cadenceRpm = simSpeedKmh / 100.0f * 150;
+
+}
+
 #pragma endregion setters
 
 
@@ -396,7 +417,7 @@ float BleBridge::GetPowerWatt() const
 	return m_impl->powerWatts;
 }
 
-float BleBridge::GetSpeedKph() const
+float BleBridge::GetSpeedKmh() const
 {
 	return m_impl->speedKmh;
 }
@@ -424,6 +445,11 @@ float BleBridge::GetDistanceMeters() const
 float BleBridge::GetResistance() const
 {
 	return m_impl->resistance;
+}
+
+bool BleBridge::IsSimulationModeSet() const
+{
+	return simulationMode;
 }
 
 #pragma endregion getters

@@ -15,10 +15,11 @@ class BleBridge
 private:
 	struct Impl;
 	std::unique_ptr<Impl> m_impl;
+	bool simulationMode;
 
 
 public:
-	BleBridge();
+	BleBridge(bool simMode);
 	~BleBridge();
 
 	bool Connect(std::string devName);
@@ -26,14 +27,16 @@ public:
 
 	//setters
 	bool SetResistanceLevel(int16_t levelTenthPercent);
+	void SetSimulatedSpeed(float simSpeedKmh);
 
 	//getters
 	float GetPowerWatt() const;
-	float GetSpeedKph() const;
+	float GetSpeedKmh() const;
 	float GetCadenceRpm() const;
 	float GetAverageSpeedKmh() const;
 	float GetAverageCadenceRpm() const;
 	float GetDistanceMeters() const;
 	float GetResistance() const;
+	bool IsSimulationModeSet() const;
 };
 

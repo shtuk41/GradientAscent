@@ -20,14 +20,15 @@
 #include "cpl_conv.h"
 
 #include <activity_stream.h>
+#include <bicycle.h>
+#include <bleBridge.h>
 #include <controls.h>
 #include <geo_data_handler.h>
 #include <mapPreview.h>
+#include <route_container.h>
 #include <routePreview.h>
 #include <window.h>
-#include <bicycle.h>
-#include <route_container.h>
-#include <bleBridge.h>
+
 
 const float kCONTROL_WINDOW_SIZE = 400.0f;
 const int kWINDOW_WIDTH = 1920;
@@ -43,6 +44,10 @@ static void glfw_error_callback(int error, const char* description)
 
 int main()
 {
+	BleBridge bleBridge(true);
+	bleBridge.Connect("");
+
+
 	CPLSetConfigOption("PROJ_LIB", "C:\\vcpkg\\packages\\proj_x64-windows\\share\\proj");
 	CPLSetConfigOption("GDAL_DATA", "C:\\vcpkg\\packages\\gdal_x64-windows\\share\\gdal");
 	CPLSetConfigOption("OGR_INTERLEAVED_READING", "YES"); // Fixes the point accumulation limit
@@ -278,6 +283,24 @@ int main()
 			ImGui::PopItemWidth();
 
 			ImGui::Separator();
+
+			ImGui::Text("Speed Kmh:");   ImGui::SameLine(130.0f); ImGui::Text("%.2f", bleBridge.GetSpeedKmh());
+			ImGui::Text("Power Watt:");  ImGui::SameLine(130.0f); ImGui::Text("%.2f", bleBridge.GetPowerWatt());
+			ImGui::Text("Cadence Rpm:"); ImGui::SameLine(130.0f); ImGui::Text("%.2f", bleBridge.GetCadenceRpm());
+
+			ImGui::Separator();
+
+			if (bleBridge.IsSimulationModeSet())
+			{
+				static float simSpeed = 0.0f; // Or initialize from bleBridge.GetSpeedKph()
+
+				ImGui::Text("Sim Speed:");
+				ImGui::SameLine();
+				if (ImGui::SliderFloat("##SimSpeed", &simSpeed, 0.0f, 100.0f, "%.1f km/h"))
+				{
+					bleBridge.SetSimulatedSpeed(simSpeed);
+				}
+			}
 
 			ImGui::End();
 		}
