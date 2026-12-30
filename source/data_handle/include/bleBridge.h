@@ -30,5 +30,10 @@ public:
 	//getters
 	float GetPowerWatt() const;
 	float GetSpeedKph() const;
-	float GetCadanceRpm() const;
+	float GetCadenceRpm() const;
+	float GetAverageSpeedKmh() const;
+	float GetAverageCadenceRpm() const;
+	float GetDistanceMeters() const;
+	float GetResistance() const;
 };
+

@@ -31,8 +31,12 @@ struct BleBridge::Impl
 	winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristic bikeControlPointResponse{ nullptr };
 	winrt::event_token indicateToken{};
 	std::atomic<float> powerWatts { 0.0f };
-	std::atomic<float> speedKph { 0.0f };
-	std::atomic<float> cadanceRpm{ 0.0f };
+	std::atomic<float> speedKmh { 0.0f };
+	std::atomic<float> cadenceRpm{ 0.0f };
+	std::atomic<float> avgSpeedKmh{ 0.0f };
+	std::atomic<float> avgCadanceRpm{ 0.0f };
+	std::atomic<uint32_t> distanceMeters{ 0 };
+	std::atomic<short> resistance{ 0 };
 };
 
 BleBridge::BleBridge() : m_impl(std::make_unique<Impl>()) 
@@ -151,8 +155,9 @@ bool BleBridge::Connect(std::string devName)
 		{
 			uint16_t raw = bytes[index] | (bytes[index + 1] << 8);
 			index += 2;
-			double speedKmh = raw * 0.01;
+			float speedKmh = raw * 0.01f;
 			std::cout << std::format("Speed {:.2f} km/h | ", speedKmh);
+			m_impl->speedKmh = speedKmh;
 		}
 
 		// Bit 1: Average Speed present
@@ -160,8 +165,9 @@ bool BleBridge::Connect(std::string devName)
 		{
 			uint16_t s = bytes[index] | (bytes[index+1] << 8);
 			index += 2;
-			double avgSpeedKmh = 0.01 * s;
+			float avgSpeedKmh = 0.01f * s;
 			std::cout << std::format("Ave Speed {:.2f} km/h | ", avgSpeedKmh);
+			m_impl->avgSpeedKmh = avgSpeedKmh;
 		}
 
 		// Bit 2: Instantaneous Cadence present (resolution 0.5 rpm)
@@ -169,16 +175,18 @@ bool BleBridge::Connect(std::string devName)
 		{
 			uint16_t s = bytes[index] | (bytes[index+1] << 8);
 			index += 2;
-			double cadenceRpm =  0.5 * s;
+			float cadenceRpm =  0.5f * s;
 			std::cout << std::format("Cadence: {:.1f} | ", cadenceRpm);
+			m_impl->cadenceRpm = cadenceRpm;
 		}
 
 		//Bit 3: Average Cadence present
 		if ((flags & (1 << 3)) != 0 && bytesSize >= index + 2)
 		{
-			double averageCadence = (double)(bytes[index] | (bytes[index+1] << 8)) * 0.5;
+			float averageCadence = (float)(bytes[index] | (bytes[index+1] << 8)) * 0.5f;
 			index += 2;
 			std::cout << std::format("Ave Cadence: {:.1f} | ", averageCadence);
+			m_impl->avgCadanceRpm = averageCadence;
 		}
 
 		// Bit 4: Total Distance present (3 bytes / uint24)
@@ -187,6 +195,7 @@ bool BleBridge::Connect(std::string devName)
 			uint32_t distanceMeters = (uint32_t)(bytes[index] | (bytes[index+1] << 8) | (bytes[index+2] << 16));
 			index += 3;
 			std::cout << std::format("Total distance: {} | ", distanceMeters);
+			m_impl->distanceMeters = distanceMeters;
 		}
 
 		// Bit 5: Resistance Level present
@@ -195,6 +204,7 @@ bool BleBridge::Connect(std::string devName)
 			short resistance = bytes[index] | (bytes[index+1] << 8);
 			index += 2;
 			std::cout << std::format("Resistance level: {} | ", resistance);
+			m_impl->resistance = resistance;
 		}
 
 		// Bit 6: Instantaneous Power present (Watts)
@@ -203,6 +213,7 @@ bool BleBridge::Connect(std::string devName)
 			short powerWatts = bytes[index] | (bytes[index+1] << 8);
 			index += 2;
 			std::cout << std::format("Power: {} W", powerWatts);
+			m_impl->powerWatts = powerWatts;
 		}
 
 		std::cout << std::endl;
@@ -387,12 +398,33 @@ float BleBridge::GetPowerWatt() const
 
 float BleBridge::GetSpeedKph() const
 {
-	return m_impl->speedKph;
+	return m_impl->speedKmh;
 }
 
-float BleBridge::GetCadanceRpm() const
+float BleBridge::GetCadenceRpm() const
 {
-	return m_impl->cadanceRpm;
+	return m_impl->cadenceRpm;
 }
+
+float BleBridge::GetAverageSpeedKmh() const
+{
+	return m_impl->avgSpeedKmh;
+}
+
+float BleBridge::GetAverageCadenceRpm() const
+{
+	return m_impl->avgCadanceRpm;
+}
+
+float BleBridge::GetDistanceMeters() const
+{
+	return m_impl->distanceMeters;
+}
+
+float BleBridge::GetResistance() const
+{
+	return m_impl->resistance;
+}
+
 #pragma endregion getters
 
