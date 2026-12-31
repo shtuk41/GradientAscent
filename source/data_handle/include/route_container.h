@@ -19,8 +19,10 @@ struct route_point
 	int x = 0;
 	int y = 0;
 	float elevation = 0;
+	float total_elevation = 0;
 	float gradient = 0;
 	float distance = 0;
+	float total_distance = 0;
 	std::int64_t total_seconds = 0;
 };
 
@@ -155,13 +157,34 @@ public:
 
 					std::int64_t total_seconds = sec_duration.count();
 
-					routeData.push_back({ int(x), int(y), elevation, gradient, distance, total_seconds });
+					float total_distance = 0.0f;
+
+					if (routeData.empty())
+					{
+						total_distance += distance;
+					}
+					else
+					{
+						total_distance = routeData.back().total_distance + distance;
+					}
+
+					route_point newPoint;
+					newPoint.x = int(x);
+					newPoint.y = int(y);
+					newPoint.elevation = elevation;
+					newPoint.total_elevation = 0.0f;
+					newPoint.gradient = gradient;
+					newPoint.distance = distance;
+					newPoint.total_distance = total_distance;
+					newPoint.total_seconds = total_seconds;
+
+					routeData.push_back(newPoint);
+
+					tp = t;
+
+					row_last = row;
+					col_last = col;
 				}
-
-				tp = t;
-
-				row_last = row;
-				col_last = col;
 			}
 
 			std::cout << std::format("Saved points: {} vs reserved {}\n", routeData.size(), routeData.capacity());

@@ -1,6 +1,7 @@
 // CTLab.cpp : This file contains the 'main' function. Program execution begins and ends there.
 //
 
+#include <chrono>
 #include <exception>
 #include <format>
 #include <fstream>
@@ -208,13 +209,25 @@ int main()
 
 	float gradientScaleMax = maximumGradient;
 
-	float animationSpeed = 0.1f;
-	int animationStart[2] = { false };
+	int animationStart[2] = { true };
 	float animationIndex[2] = { 0 };
 	int nextIndex = 15;
+	float total_distance_progress_calculated[2] = { 0.0f };
+
+	auto lastTime = std::chrono::steady_clock::now();
 
 	while (!glfwWindowShouldClose(window.GetHandler()))
 	{
+		//calculate dt
+		auto now = std::chrono::steady_clock::now();
+		double dt = std::chrono::duration<double>(now - lastTime).count(); 
+		if (dt > 0.1)
+		{
+			dt = 0.1;
+		}
+
+		lastTime = now;
+
 		glfwPollEvents();
 
 		ImGui_ImplOpenGL3_NewFrame();
@@ -255,25 +268,7 @@ int main()
 			}
 			ImGui::Separator();
 			ImGui::TextUnformatted("Animation");
-			ImGui::SameLine();
 
-			const char* button_label = "Start";
-			const ImGuiStyle& style = ImGui::GetStyle();
-			const float button_width = ImGui::CalcTextSize(button_label).x + style.FramePadding.x * 2.0f + style.ItemSpacing.x;
-			const float slider_width = (ImGui::GetContentRegionAvail().x - button_width) > 40.0f
-				? (ImGui::GetContentRegionAvail().x - button_width)
-				: 40.0f;
-
-			ImGui::PushItemWidth(slider_width);
-			ImGui::SliderFloat("##Animation", &animationSpeed, 0.1f, 10.0f);
-			ImGui::PopItemWidth();
-
-			ImGui::SameLine();
-			if (ImGui::Button(button_label))
-			{
-				animationStart[0] = true;
-				animationStart[1] = true;
-			}
 			ImGui::Separator();
 
 			ImGui::Text("Next Index");
@@ -292,13 +287,32 @@ int main()
 
 			if (bleBridge.IsSimulationModeSet())
 			{
-				static float simSpeed = 0.0f; // Or initialize from bleBridge.GetSpeedKph()
+				static float simSpeed = 0.0f; 
 
 				ImGui::Text("Sim Speed:");
 				ImGui::SameLine();
-				if (ImGui::SliderFloat("##SimSpeed", &simSpeed, 0.0f, 100.0f, "%.1f km/h"))
+				ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+				if (ImGui::SliderFloat("##SimSpeed", &simSpeed, 0.0f, 200.0f, "%.1f mph"))
 				{
-					bleBridge.SetSimulatedSpeed(simSpeed);
+					bleBridge.SetSimulatedSpeed(simSpeed * 1.60934);
+				}
+			}
+
+			ImGui::Separator();
+
+			ImGui::Text("Distance:"); 
+			ImGui::SameLine(130.0f); 
+			ImGui::Text("%.2f", total_distance_progress_calculated[0]);
+
+			ImGui::Separator();
+
+			if (ImGui::Button("Restart"))
+			{
+				for (int ii = 0; ii < multi_route.size(); ii++)
+				{
+					animationStart[ii] = true;
+					animationIndex[ii] = 0;
+					total_distance_progress_calculated[ii] = 0.0f;
 				}
 			}
 
@@ -322,12 +336,17 @@ int main()
 
 		for (int ii = 0; ii < multi_route.size(); ii++)
 		{
-			auto point1 = routes[ii == 0 ? "ride1" : "ride2"][0];
-			auto nextPoint1 = routes[ii == 0 ? "ride1" : "ride2"][nextIndex];
+			auto point1 = routes[ii == 0 ? "ride1" : "ride2"][floor(animationIndex[ii])];
+			auto nextPoint1 = routes[ii == 0 ? "ride1" : "ride2"][floor(animationIndex[ii]) + nextIndex];
 
 			if (animationStart[ii])
 			{
-				animationIndex[ii] += animationSpeed;
+				total_distance_progress_calculated[ii] += (bleBridge.GetSpeedKmh() / 3.6) * dt;
+
+				while (animationIndex[ii] + 1 < routes[ii == 0 ? "ride1" : "ride2"].size() && routes[ii == 0 ? "ride1" : "ride2"][animationIndex[ii] + 1].total_distance <= total_distance_progress_calculated[ii])
+				{
+					animationIndex[ii]++;
+				}
 
 				if (animationIndex[ii] >= float(routes[ii == 0 ? "ride1" : "ride2"].size() - (nextIndex + 1)))
 				{
