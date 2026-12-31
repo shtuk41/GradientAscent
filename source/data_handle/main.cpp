@@ -72,7 +72,8 @@ int main()
 	//std::map<std::string, fs::path> multi_route = { {std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Evening_Ride_1.gpx)")},
 	//												{std::string("ride2"), fs::path(R"(D:\Files\GradientAscent\data\Victoria.gpx)")}};
 	//std::map<std::string, fs::path> multi_route = { { std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Walk_12242026.gpx)") } };
-	std::map<std::string, fs::path> multi_route = { { std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Walk_12262026.gpx)") } };
+	//std::map<std::string, fs::path> multi_route = { { std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Afternoon_Walk_12262026.gpx)") } };
+	std::map<std::string, fs::path> multi_route = { { std::string("ride1"), fs::path(R"(D:\Files\GradientAscent\data\Victoria.gpx)") } };
 
 	
 
@@ -336,35 +337,66 @@ int main()
 
 		for (int ii = 0; ii < multi_route.size(); ii++)
 		{
-			auto point1 = routes[ii == 0 ? "ride1" : "ride2"][floor(animationIndex[ii])];
-			auto nextPoint1 = routes[ii == 0 ? "ride1" : "ride2"][floor(animationIndex[ii]) + nextIndex];
+			const auto& route = routes[ii == 0 ? "ride1" : "ride2"];
+
+			size_t idx = static_cast<size_t>(floor(animationIndex[ii]));
+
+			auto pointCurrent = route[idx];
+			auto directionPoint = route[idx + nextIndex];
 
 			if (animationStart[ii])
 			{
 				total_distance_progress_calculated[ii] += (bleBridge.GetSpeedKmh() / 3.6) * dt;
 
-				while (animationIndex[ii] + 1 < routes[ii == 0 ? "ride1" : "ride2"].size() && routes[ii == 0 ? "ride1" : "ride2"][animationIndex[ii] + 1].total_distance <= total_distance_progress_calculated[ii])
+				while (animationIndex[ii] + 1 < route.size() && routes[ii == 0 ? "ride1" : "ride2"][animationIndex[ii] + 1].total_distance <= total_distance_progress_calculated[ii])
 				{
 					animationIndex[ii]++;
 				}
 
-				if (animationIndex[ii] >= float(routes[ii == 0 ? "ride1" : "ride2"].size() - (nextIndex + 1)))
+				if (animationIndex[ii] >= float(route.size() - (nextIndex + 1)))
 				{
 					animationStart[ii] = false;
 					animationIndex[ii] = 0;
+					total_distance_progress_calculated[ii] = 0.0f;
 				}
 
-				point1 = routes[ii == 0 ? "ride1" : "ride2"][floor(animationIndex[ii])];
-				nextPoint1 = routes[ii == 0 ? "ride1" : "ride2"][floor(animationIndex[ii] + nextIndex)];
+				idx = static_cast<size_t>(floor(animationIndex[ii]));
+				pointCurrent = route[idx];
+				directionPoint = route[idx + nextIndex];
+
+				if (idx + 1 < route.size())
+				{
+					const auto& forward_point = route[idx + 1];
+
+					float start = pointCurrent.total_distance;
+					float end = forward_point.total_distance;
+					float length = end - start;
+
+					float ratio = length > 0.0f ? (total_distance_progress_calculated[ii] - start) / length : 0.0f;
+
+					pointCurrent.x += (forward_point.x - pointCurrent.x) * ratio;
+					pointCurrent.y += (forward_point.y - pointCurrent.y) * ratio;
+					pointCurrent.elevation += (forward_point.elevation - pointCurrent.elevation) * ratio;
+
+					if (idx + nextIndex + 1 < route.size())
+					{
+						const auto& dirA = route[idx + nextIndex];
+						const auto& dirB = route[idx + nextIndex + 1];
+
+						directionPoint.x = dirA.x + (dirB.x - dirA.x) * ratio;
+						directionPoint.y = dirA.y + (dirB.y - dirA.y) * ratio;
+						directionPoint.elevation = dirA.elevation + (dirB.elevation - dirA.elevation) * ratio;
+					}
+				}
 			}
 
-			x[ii] = point1.x - routePreview[ii]->getOffsetX();
-			y[ii] = point1.y - routePreview[ii]->getOffsetY();
-			z[ii] = point1.elevation - routePreview[ii]->getAverageElevation();
+			x[ii] = pointCurrent.x - routePreview[ii]->getOffsetX();
+			y[ii] = pointCurrent.y - routePreview[ii]->getOffsetY();
+			z[ii] = pointCurrent.elevation - routePreview[ii]->getAverageElevation();
 
-			x1[ii] = nextPoint1.x - routePreview[ii]->getOffsetX();
-			y1[ii] = nextPoint1.y - routePreview[ii]->getOffsetY();
-			z1[ii] = nextPoint1.elevation - routePreview[ii]->getAverageElevation();
+			x1[ii] = directionPoint.x - routePreview[ii]->getOffsetX();
+			y1[ii] = directionPoint.y - routePreview[ii]->getOffsetY();
+			z1[ii] = directionPoint.elevation - routePreview[ii]->getAverageElevation();
 		}
 
 		if (context->camType == CameraTypes::GLOBAL)
