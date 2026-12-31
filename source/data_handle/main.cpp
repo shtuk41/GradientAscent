@@ -217,8 +217,18 @@ int main()
 
 	auto lastTime = std::chrono::steady_clock::now();
 
+	float totalRunningTimeSeconds = 0.0f;
+	int totalSeconds = static_cast<int>(totalRunningTimeSeconds);
+	int hours = totalSeconds / 3600;
+	int minutes = (totalSeconds % 3600) / 60;
+	int seconds = totalSeconds % 60;
+
+
 	while (!glfwWindowShouldClose(window.GetHandler()))
 	{
+		float total_distance_miles[2] = { total_distance_progress_calculated[0] * 0.000621371f,
+										total_distance_progress_calculated[1] * 0.000621371f };
+
 		//calculate dt
 		auto now = std::chrono::steady_clock::now();
 		double dt = std::chrono::duration<double>(now - lastTime).count(); 
@@ -228,6 +238,15 @@ int main()
 		}
 
 		lastTime = now;
+
+		if (animationStart[0] && bleBridge.GetSpeedKmh() > 0.0f)
+		{
+			totalRunningTimeSeconds += dt;
+			totalSeconds = static_cast<int>(totalRunningTimeSeconds);
+			hours = totalSeconds / 3600;
+			minutes = (totalSeconds % 3600) / 60;
+			seconds = totalSeconds % 60;
+		}
 
 		glfwPollEvents();
 
@@ -303,7 +322,15 @@ int main()
 
 			ImGui::Text("Distance:"); 
 			ImGui::SameLine(130.0f); 
-			ImGui::Text("%.2f", total_distance_progress_calculated[0]);
+			ImGui::Text("%.2f m / %0.2f miles", 
+						total_distance_progress_calculated[0], 
+						total_distance_miles[0]);
+
+			ImGui::Separator();
+
+			ImGui::Text("Time:"); 
+			ImGui::SameLine(130.0f); 
+			ImGui::Text("%02d:%02d:%02d", hours, minutes, seconds);
 
 			ImGui::Separator();
 
@@ -315,6 +342,8 @@ int main()
 					animationIndex[ii] = 0;
 					total_distance_progress_calculated[ii] = 0.0f;
 				}
+
+				totalRunningTimeSeconds = 0.0f;
 			}
 
 			ImGui::End();
